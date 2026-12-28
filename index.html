@@ -1,0 +1,3867 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none';">
+  <meta name="theme-color" content="#080706">
+  <title>Notlarım</title>
+  <style>
+    /* =====================================================================
+       Notlarım V2 — Sıcak Kömür & Kehribar (Yalnızca Koyu Tema)
+       Harici font/CSS/JS yoktur. Sistem font yığını kullanılır.
+       ===================================================================== */
+    :root {
+      --bg: #080706;
+      --surface: #141210;
+      --surface-elevated: #1B1815;
+      --border: #24201C;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --star: #FDE047;
+      --text: #F5F2EB;
+      --text-muted: #9E9689;
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.16);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, Roboto, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --nav-height: 62px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Geniş ekranlarda telefon çerçevesi olarak ortala */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 1px solid transparent;
+      border-right: 1px solid transparent;
+    }
+
+    @media (min-width: 460px) {
+      .app-shell {
+        border-left-color: var(--border);
+        border-right-color: var(--border);
+      }
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== Üst Başlık & Arama Çubuğu ===== */
+    .topbar {
+      padding: calc(10px + var(--safe-top)) 16px 10px 16px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .icon-btn.active {
+      color: var(--accent);
+    }
+
+    .icon-btn.starred {
+      color: var(--star);
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+    }
+
+    .search-wrap {
+      padding: 10px 16px 6px 16px;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 10px 0 12px;
+      height: 42px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-box svg {
+      color: var(--text-muted);
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: var(--text-muted);
+    }
+
+    .search-clear:active {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* ===== Ana Kaydırılabilir İçerik ===== */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 0 calc(20px + var(--nav-height) + var(--safe-bottom)) 0;
+      position: relative;
+    }
+
+    .main-content.drag-locked {
+      touch-action: none !important;
+      overflow-y: hidden !important;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 14px 16px 6px 16px;
+      margin: 0;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 28px;
+      color: var(--text-muted);
+      gap: 10px;
+    }
+
+    .empty-state svg {
+      opacity: 0.45;
+      margin-bottom: 4px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 260px;
+    }
+
+    /* ===== Not Kartı & Kaydırma (Swipe) ===== */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 0;
+    }
+
+    .note-row {
+      position: relative;
+      margin: 0 14px 10px 14px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .note-row.dragging {
+      z-index: 50;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      opacity: 0.96;
+    }
+
+    .note-row.dragging .note-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .swipe-actions {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .swipe-btn-delete,
+    .swipe-btn-star {
+      width: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.1s ease;
+    }
+
+    .swipe-btn-delete {
+      background: var(--danger);
+      color: var(--text);
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .swipe-btn-star {
+      background: #24201C;
+      color: var(--text);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-left: auto;
+    }
+
+    .swipe-btn-star.is-starred {
+      color: var(--star);
+    }
+
+    .note-row.show-delete .swipe-btn-delete,
+    .note-row.open-right .swipe-btn-delete {
+      opacity: 1;
+    }
+
+    .note-row.show-star .swipe-btn-star,
+    .note-row.open-left .swipe-btn-star {
+      opacity: 1;
+    }
+
+    .note-row.open-right .swipe-btn-delete,
+    .note-row.open-left .swipe-btn-star {
+      pointer-events: auto;
+    }
+
+    .note-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 76px;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .note-row.is-swiping .note-card,
+    .note-row.dragging .note-card {
+      transition: none;
+    }
+
+    .note-card:active {
+      background: var(--surface-elevated);
+    }
+
+    .note-card-tick {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-muted);
+      color: transparent;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .note-card-tick:active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .note-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-card-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .note-card-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .badge-overdue {
+      background: var(--danger-soft);
+      color: #F87171;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .badge-upcoming {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .note-card-star {
+      color: var(--star);
+      flex-shrink: 0;
+    }
+
+    /* Silinen Kilitli Notlar Satırı */
+    .deleted-locked-row {
+      margin: 18px 14px 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: calc(100% - 28px);
+      text-align: left;
+    }
+
+    .deleted-locked-row:active {
+      background: var(--surface-elevated);
+    }
+
+    .deleted-locked-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ===== Alt Gezinme Çubuğu (5 Sekme) ===== */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 2px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ===== Yalnızca Tümü Sekmesinde + FAB ===== */
+    .fab {
+      position: absolute;
+      right: 18px;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #080706;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      z-index: 42;
+      transition: transform 0.12s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.94);
+    }
+
+    /* ===== Snackbar (4 sn Geri Al) ===== */
+    .snackbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+      background: #231F1B;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .snackbar-action {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* ===== Uyarı / Güvenlik Banner ===== */
+    .banner {
+      margin: 10px 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .banner-danger {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.45);
+      color: #FCA5A5;
+    }
+
+    .banner-accent {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+    }
+
+    /* ===== Tam Ekran Görünümler (Editör, Salt Okunur Önizleme, Kasa Kilidi) ===== */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 16px 84px 16px;
+    }
+
+    .editor-title {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 0 12px 0;
+      line-height: 1.3;
+    }
+
+    .editor-title::placeholder {
+      color: #5C554C;
+    }
+
+    .blocks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-text {
+      width: 100%;
+      min-height: 28px;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .block-text:empty::before {
+      content: attr(data-placeholder);
+      color: #5C554C;
+      pointer-events: none;
+    }
+
+    .block-text ul, .block-text ol {
+      margin: 4px 0;
+      padding-left: 22px;
+    }
+
+    .block-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .block-check-box {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1.5px solid var(--text-muted);
+      flex-shrink: 0;
+      color: #080706;
+    }
+
+    .block-check-box.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .block-check-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      resize: none;
+      min-height: 24px;
+      padding: 0;
+    }
+
+    .block-check.checked .block-check-input {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .block-image {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .block-image-frame {
+      position: relative;
+      background: #0D0B09;
+    }
+
+    .block-image-frame img {
+      display: block;
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+
+    .block-image-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(8, 7, 6, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+    }
+
+    .block-quote {
+      display: flex;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .block-quote textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 3px solid var(--accent);
+      padding: 2px 0 2px 10px;
+      outline: none;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+      resize: none;
+      min-height: 36px;
+    }
+
+    .block-quote textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .block-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .block-link:active {
+      background: var(--surface-elevated);
+    }
+
+    .block-link-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .block-link-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .block-link-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-link-url {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== Klavye Üstü Araç Çubuğu ===== */
+    .editor-toolbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 10px calc(6px + var(--safe-bottom)) 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 105;
+    }
+
+    .editor-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tool-btn {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      border: 1px solid transparent;
+    }
+
+    .tool-btn:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    /* ===== Alt Paneller & Modallar ===== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+      padding: 20px;
+    }
+
+    .sheet {
+      width: 100%;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(18px + var(--safe-bottom)) 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 14px;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #080706;
+    }
+
+    .btn-secondary {
+      background: #221E1A;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .menu-item {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 13px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .menu-item:active {
+      background: var(--surface-elevated);
+    }
+
+    .menu-item.danger {
+      color: #F87171;
+    }
+
+    /* ===== Desen Kilidi Ekranı ===== */
+    .vault-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .pattern-pad {
+      width: 268px;
+      height: 268px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .vault-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 290px;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .link-btn {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+    }
+
+    /* ===== Tam Ekran Görsel Önizleme ===== */
+    .lightbox {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-top {
+      padding: calc(10px + var(--safe-top)) 14px 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(8, 7, 6, 0.78);
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.15s ease;
+    }
+
+    .readonly-bar {
+      padding: 12px 16px calc(12px + var(--safe-bottom)) 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ana Liste Görünümü -->
+    <header class="topbar" id="main-topbar">
+      <h1 class="topbar-title" id="main-title">Tüm Notlar</h1>
+      <div id="topbar-actions" style="display:flex;align-items:center;gap:4px;"></div>
+    </header>
+
+    <div class="search-wrap hidden" id="search-wrap">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="search-input" placeholder="Not ara" autocomplete="off" spellcheck="false">
+        <button class="search-clear hidden" id="search-clear" aria-label="Aramayı temizle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="global-error-banner" class="banner banner-danger hidden"></div>
+
+    <main class="main-content" id="main-content"></main>
+
+    <!-- Yalnızca Tümü sekmesinde görünür + butonu -->
+    <button class="fab" id="fab-add" aria-label="Yeni not">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <!-- 4 saniyelik Geri Al Snackbar -->
+    <div class="snackbar hidden" id="snackbar">
+      <span id="snackbar-text">Yakın Zamandan çıkarıldı</span>
+      <button class="snackbar-action" id="snackbar-undo">Geri Al</button>
+    </div>
+
+    <!-- Sabit 5 Sekmeli Alt Çubuk -->
+    <nav class="bottom-nav" aria-label="Ana sekmeler">
+      <button class="nav-btn active" data-tab="all">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+        <span>Tümü</span>
+      </button>
+      <button class="nav-btn" data-tab="near">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+        <span>Yakın</span>
+      </button>
+      <button class="nav-btn" data-tab="starred">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <span>Yıldızlı</span>
+      </button>
+      <button class="nav-btn" data-tab="locked">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        <span>Kilitli</span>
+      </button>
+      <button class="nav-btn" data-tab="deleted">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        <span>Silinen</span>
+      </button>
+    </nav>
+
+    <!-- Gizli Galeri Dosya Seçici (Kamera izni yok, yalnızca galeri) -->
+    <input type="file" id="gallery-input" accept="image/*" class="hidden">
+
+    <!-- Editör Ekranı -->
+    <section class="overlay-screen hidden" id="editor-screen">
+      <header class="topbar">
+        <button class="icon-btn" id="editor-back" aria-label="Geri">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <button class="icon-btn" id="editor-near" aria-label="Yakın Zamana Ekle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+          </button>
+          <button class="icon-btn" id="editor-star" aria-label="Yıldız">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </button>
+          <button class="icon-btn" id="editor-lock" aria-label="Kilitle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          </button>
+          <button class="icon-btn danger" id="editor-delete" aria-label="Sil">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+          </button>
+        </div>
+      </header>
+      <div class="editor-scroll" id="editor-scroll">
+        <input type="text" class="editor-title" id="editor-title" placeholder="Başlık" autocomplete="off">
+        <div class="blocks-container" id="editor-blocks"></div>
+      </div>
+      <div class="editor-toolbar" id="editor-toolbar">
+        <button class="tool-btn" data-tool="bold"><strong>B</strong></button>
+        <button class="tool-btn" data-tool="italic"><em>I</em></button>
+        <button class="tool-btn" data-tool="underline"><u>U</u></button>
+        <button class="tool-btn" data-tool="ul">Madde</button>
+        <button class="tool-btn" data-tool="ol">Numara</button>
+        <button class="tool-btn" data-tool="check">Onay</button>
+        <button class="tool-btn" data-tool="image">Fotoğraf</button>
+        <button class="tool-btn" data-tool="link">Link</button>
+      </div>
+    </section>
+
+    <!-- Salt Okunur Silinen Not Önizleme -->
+    <section class="overlay-screen hidden" id="readonly-screen">
+      <header class="topbar">
+        <button class="icon-btn" id="readonly-back" aria-label="Geri">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span style="font-size:14px;font-weight:600;color:var(--text-muted);">Önizleme (Salt Okunur)</span>
+        <div style="width:40px;"></div>
+      </header>
+      <div class="editor-scroll" id="readonly-body"></div>
+      <div class="readonly-bar">
+        <button class="btn btn-secondary" id="readonly-restore">Geri Yükle</button>
+        <button class="btn btn-danger" id="readonly-perm-delete">Kalıcı Sil</button>
+      </div>
+    </section>
+
+    <!-- Kasa / Desen / Kurtarma Ekranı -->
+    <section class="overlay-screen hidden" id="vault-screen">
+      <header class="topbar">
+        <button class="icon-btn" id="vault-close" aria-label="Kapat">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span id="vault-header-title" style="font-size:15px;font-weight:600;">Kilitli Notlar</span>
+        <div style="width:40px;"></div>
+      </header>
+      <div class="vault-body" id="vault-body"></div>
+    </section>
+
+    <!-- Tam Ekran Fotoğraf Önizleme -->
+    <section class="lightbox hidden" id="lightbox">
+      <div class="lightbox-top">
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="lightbox-zoom-out" aria-label="Uzaklaştır">−</button>
+          <button class="icon-btn" id="lightbox-zoom-in" aria-label="Yakınlaştır">+</button>
+        </div>
+        <button class="icon-btn" id="lightbox-close" aria-label="Kapat">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage">
+        <img id="lightbox-img" alt="Fotoğraf önizleme">
+      </div>
+    </section>
+
+    <!-- Modallar / Alt Paneller için Ortak Katman -->
+    <div id="modal-root"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. SVG İkon Yardımcıları
+         ===================================================================== */
+      const ICONS = {
+        starFilled: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+        starOutline: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+        trash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>',
+        lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>',
+        unlock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.87-1"></path></svg>',
+        check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        link: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
+        settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.38 1.26 1 1.51H21a2 2 0 0 1 0 4h-.09c-.66 0-1.26.38-1.51 1z"></path></svg>',
+        close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+      };
+
+      const TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+      function uid(prefix = 'id') {
+        if (window.crypto?.randomUUID) return `${prefix}_${crypto.randomUUID()}`;
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      function randomNotificationId() {
+        const arr = new Uint32Array(1);
+        if (window.crypto?.getRandomValues) crypto.getRandomValues(arr);
+        else arr[0] = Math.floor(Math.random() * 2147483647);
+        return (arr[0] % 2147483646) + 1;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      /* =====================================================================
+         2. Türkçe Arama Normalizasyonu & Tarih Biçimlendirme
+         ===================================================================== */
+      function normalizeTr(text) {
+        if (!text) return '';
+        return String(text)
+          .toLocaleLowerCase('tr-TR')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/ı/g, 'i')
+          .replace(/ş/g, 's')
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c')
+          .trim();
+      }
+
+      function formatNoteDate(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const label = `${d.getDate()} ${TR_MONTHS[d.getMonth()]}`;
+        return d.getFullYear() === now.getFullYear() ? label : `${label} ${d.getFullYear()}`;
+      }
+
+      function parseNearDateTime(dateStr, timeStr) {
+        if (!dateStr) return null;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        if (!y || !m || !d) return null;
+        if (timeStr) {
+          const [hh, mm] = timeStr.split(':').map(Number);
+          return new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0);
+        }
+        return new Date(y, m - 1, d, 0, 0, 0, 0);
+      }
+
+      function formatNearLabel(dateStr, timeStr) {
+        const dt = parseNearDateTime(dateStr, timeStr);
+        if (!dt) return '';
+        const now = new Date();
+        const base = `${dt.getDate()} ${TR_MONTHS[dt.getMonth()]}`;
+        const datePart = dt.getFullYear() === now.getFullYear() ? base : `${base} ${dt.getFullYear()}`;
+        return timeStr ? `${datePart} ${timeStr}` : datePart;
+      }
+
+      function getNearStatus(nearTime) {
+        if (!nearTime || !nearTime.enabled || !nearTime.date) return { type: 'none' };
+        const now = new Date();
+        if (nearTime.time) {
+          const target = parseNearDateTime(nearTime.date, nearTime.time);
+          if (target && target.getTime() < now.getTime()) return { type: 'past_time', label: 'Saati geçti' };
+          return { type: 'upcoming', label: formatNearLabel(nearTime.date, nearTime.time) };
+        }
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const targetDay = parseNearDateTime(nearTime.date, null)?.getTime();
+        if (targetDay && targetDay < todayStart) return { type: 'past_date', label: 'Tarihi geçti' };
+        return { type: 'upcoming', label: formatNearLabel(nearTime.date, null) };
+      }
+
+      /* =====================================================================
+         3. NativeAdapter — Capacitor Köprüsü (Tarayıcıda Güvenli Fallback)
+         ===================================================================== */
+      const NativeAdapter = {
+        get plugins() {
+          return window.Capacitor?.Plugins || null;
+        },
+        get hasNativeNotifications() {
+          return Boolean(this.plugins?.LocalNotifications);
+        },
+        async scheduleSilentNotification(note) {
+          if (!note || note.isLocked || note.isDeleted || !note.nearTime?.enabled || !note.nearTime.date || !note.nearTime.time) {
+            return;
+          }
+          const target = parseNearDateTime(note.nearTime.date, note.nearTime.time);
+          if (!target || target.getTime() <= Date.now()) return;
+          if (!note.notificationId) note.notificationId = randomNotificationId();
+
+          const ln = this.plugins?.LocalNotifications;
+          if (!ln) return;
+          try {
+            await ln.schedule({
+              notifications: [{
+                id: note.notificationId,
+                title: note.title || 'Başlıksız Not',
+                body: note.previewText || 'Yakın Zaman hatırlatıcısı',
+                channelId: 'near_time_silent_v1',
+                schedule: { at: target, allowWhileIdle: true },
+                sound: null,
+                extra: { noteId: note.id }
+              }]
+            });
+          } catch (_) {
+            // Sessiz fallback
+          }
+        },
+        async cancelNotification(notificationId) {
+          if (!notificationId) return;
+          const ln = this.plugins?.LocalNotifications;
+          if (!ln) return;
+          try {
+            await ln.cancel({ notifications: [{ id: notificationId }] });
+          } catch (_) {}
+        },
+        setFlagSecure(enabled) {
+          try {
+            if (window.Capacitor?.Plugins?.FlagSecure?.setSecure) {
+              window.Capacitor.Plugins.FlagSecure.setSecure({ enabled: Boolean(enabled) });
+            }
+          } catch (_) {}
+        },
+        vibrate(ms = 25) {
+          try {
+            if (this.plugins?.Haptics?.impact) {
+              this.plugins.Haptics.impact({ style: 'LIGHT' });
+            } else if (navigator.vibrate) {
+              navigator.vibrate(ms);
+            }
+          } catch (_) {}
+        },
+        registerBackButton(handler) {
+          if (this.plugins?.App?.addListener) {
+            this.plugins.App.addListener('backButton', () => handler());
+          }
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              handler();
+            }
+          });
+        },
+        registerAppStateChange(handler) {
+          if (this.plugins?.App?.addListener) {
+            this.plugins.App.addListener('appStateChange', (state) => {
+              handler(Boolean(state?.isActive));
+            });
+          }
+          document.addEventListener('visibilitychange', () => {
+            handler(!document.hidden);
+          });
+          window.addEventListener('pagehide', () => {
+            handler(false);
+          });
+        },
+        exitApp() {
+          try {
+            this.plugins?.App?.exitApp?.();
+          } catch (_) {}
+        },
+        openExternalUrl(url, onBeforeOpen) {
+          if (typeof onBeforeOpen === 'function') onBeforeOpen();
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      /* =====================================================================
+         4. IndexedDB Depolama (notlarim_db, v1)
+         ===================================================================== */
+      const DB = {
+        db: null,
+        async open() {
+          if (this.db) return this.db;
+          return new Promise((resolve, reject) => {
+            const req = indexedDB.open('notlarim_db', 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('notes')) {
+                db.createObjectStore('notes', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('images')) {
+                db.createObjectStore('images', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('security')) {
+                db.createObjectStore('security', { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => {
+              this.db = req.result;
+              resolve(this.db);
+            };
+            req.onerror = () => reject(req.error || new Error('IndexedDB açılamadı'));
+          });
+        },
+        async getAll(storeName) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async get(storeName, key) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async put(storeName, value) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(value);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+        async delete(storeName, key) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+      };
+
+      /* =====================================================================
+         5. CryptoVault — PBKDF2-SHA256 (210.000 tur) + AES-GCM Anahtar Sarma
+         NOT: 3x3 desende 389.112 olasılık vardır; bu yapı meraklı gözlere
+         karşı koruma sağlar.
+         ===================================================================== */
+      const ITERATIONS = 210000;
+
+      function bufToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function b64ToBuf(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function normalizeRecovery(word) {
+        return String(word || '').trim().toLocaleLowerCase('tr-TR');
+      }
+
+      const CryptoVault = {
+        masterKey: null,
+        isSupported() {
+          return Boolean(window.isSecureContext && window.crypto?.subtle);
+        },
+        async deriveWrappingKey(secretStr, saltBytes, iterations = ITERATIONS) {
+          const enc = new TextEncoder();
+          const keyMaterial = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(secretStr),
+            'PBKDF2',
+            false,
+            ['deriveKey']
+          );
+          return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+            keyMaterial,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['wrapKey', 'unwrapKey', 'encrypt', 'decrypt']
+          );
+        },
+        async wrapMasterKey(masterKey, wrappingKey) {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const wrapped = await crypto.subtle.wrapKey('raw', masterKey, wrappingKey, { name: 'AES-GCM', iv });
+          return { iv: bufToB64(iv), data: bufToB64(wrapped) };
+        },
+        async unwrapMasterKey(envelope, wrappingKey) {
+          return crypto.subtle.unwrapKey(
+            'raw',
+            b64ToBuf(envelope.data),
+            wrappingKey,
+            { name: 'AES-GCM', iv: b64ToBuf(envelope.iv) },
+            { name: 'AES-GCM', length: 256 },
+            true,
+            ['encrypt', 'decrypt']
+          );
+        },
+        async setupVault(patternStr, recoveryWord) {
+          if (!this.isSupported()) throw new Error('Güvenli bağlam (crypto.subtle) kullanılamıyor.');
+          const masterKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+          const saltPattern = crypto.getRandomValues(new Uint8Array(16));
+          const saltRecovery = crypto.getRandomValues(new Uint8Array(16));
+          const wkPattern = await this.deriveWrappingKey(patternStr, saltPattern, ITERATIONS);
+          const wkRecovery = await this.deriveWrappingKey(normalizeRecovery(recoveryWord), saltRecovery, ITERATIONS);
+          const vaultMeta = {
+            key: 'vaultMeta',
+            saltPattern: bufToB64(saltPattern),
+            saltRecovery: bufToB64(saltRecovery),
+            iterations: ITERATIONS,
+            wrappedKeyPattern: await this.wrapMasterKey(masterKey, wkPattern),
+            wrappedKeyRecovery: await this.wrapMasterKey(masterKey, wkRecovery)
+          };
+          await DB.put('security', vaultMeta);
+          this.masterKey = masterKey;
+          return vaultMeta;
+        },
+        async unlockWithPattern(patternStr, meta) {
+          const wk = await this.deriveWrappingKey(patternStr, b64ToBuf(meta.saltPattern), meta.iterations || ITERATIONS);
+          const mk = await this.unwrapMasterKey(meta.wrappedKeyPattern, wk);
+          this.masterKey = mk;
+          return mk;
+        },
+        async unlockWithRecovery(recoveryWord, meta) {
+          const wk = await this.deriveWrappingKey(normalizeRecovery(recoveryWord), b64ToBuf(meta.saltRecovery), meta.iterations || ITERATIONS);
+          const mk = await this.unwrapMasterKey(meta.wrappedKeyRecovery, wk);
+          this.masterKey = mk;
+          return mk;
+        },
+        async rewrapPattern(newPatternStr, meta) {
+          const saltPattern = crypto.getRandomValues(new Uint8Array(16));
+          const wkPattern = await this.deriveWrappingKey(newPatternStr, saltPattern, meta.iterations || ITERATIONS);
+          meta.saltPattern = bufToB64(saltPattern);
+          meta.wrappedKeyPattern = await this.wrapMasterKey(this.masterKey, wkPattern);
+          await DB.put('security', meta);
+        },
+        async rewrapRecovery(newRecoveryWord, meta) {
+          const saltRecovery = crypto.getRandomValues(new Uint8Array(16));
+          const wkRecovery = await this.deriveWrappingKey(normalizeRecovery(newRecoveryWord), saltRecovery, meta.iterations || ITERATIONS);
+          meta.saltRecovery = bufToB64(saltRecovery);
+          meta.wrappedKeyRecovery = await this.wrapMasterKey(this.masterKey, wkRecovery);
+          await DB.put('security', meta);
+        },
+        async encryptJSON(obj) {
+          if (!this.masterKey) throw new Error('Kasa kilitli.');
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const encoded = new TextEncoder().encode(JSON.stringify(obj));
+          const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.masterKey, encoded);
+          return { iv: bufToB64(iv), data: bufToB64(cipher) };
+        },
+        async decryptJSON(payload) {
+          if (!this.masterKey) throw new Error('Kasa kilitli.');
+          const plain = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: b64ToBuf(payload.iv) },
+            this.masterKey,
+            b64ToBuf(payload.data)
+          );
+          return JSON.parse(new TextDecoder().decode(plain));
+        },
+        lock() {
+          this.masterKey = null;
+        }
+      };
+
+      /* =====================================================================
+         6. İçerik Yardımcıları (Önizleme, Arama Metni, Allowlist Paste)
+         ===================================================================== */
+      function stripHtml(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function sanitizePastedHtml(html) {
+        const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV']);
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        function clean(node) {
+          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent);
+          if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'SCRIPT' || tag === 'STYLE') return document.createDocumentFragment();
+          const frag = document.createDocumentFragment();
+          if (allowed.has(tag)) {
+            const el = document.createElement(tag.toLowerCase());
+            node.childNodes.forEach((child) => el.appendChild(clean(child)));
+            frag.appendChild(el);
+          } else {
+            node.childNodes.forEach((child) => frag.appendChild(clean(child)));
+          }
+          return frag;
+        }
+        const wrap = document.createElement('div');
+        doc.body.childNodes.forEach((child) => wrap.appendChild(clean(child)));
+        return wrap.innerHTML;
+      }
+
+      function computePreviewAndSearch(title, blocks) {
+        let preview = '';
+        let hasImage = false;
+        let hasLink = false;
+        const parts = [title || ''];
+
+        for (const b of (blocks || [])) {
+          if (b.type === 'text') {
+            const txt = stripHtml(b.html);
+            if (txt) {
+              parts.push(txt);
+              if (!preview) preview = txt;
+            }
+          } else if (b.type === 'checklist') {
+            const txt = (b.text || '').trim();
+            if (txt) {
+              parts.push(txt);
+              if (!preview) preview = txt;
+            }
+          } else if (b.type === 'image') {
+            hasImage = true;
+            const q = (b.quote || '').trim();
+            if (q) {
+              parts.push(q);
+              if (!preview) preview = q;
+            }
+          } else if (b.type === 'link') {
+            hasLink = true;
+            if (b.title) parts.push(b.title);
+            if (b.url) parts.push(b.url);
+            if (!preview) preview = b.title || b.url || '';
+          }
+        }
+        if (!preview) {
+          if (hasImage) preview = 'Fotoğraf notu';
+          else if (hasLink) preview = 'Link notu';
+        }
+        return {
+          previewText: preview,
+          searchText: normalizeTr(parts.join(' '))
+        };
+      }
+
+      function isNoteEmpty(title, blocks) {
+        if ((title || '').trim()) return false;
+        for (const b of (blocks || [])) {
+          if (b.type === 'text' && stripHtml(b.html)) return false;
+          if (b.type === 'checklist' && (b.text || '').trim()) return false;
+          if (b.type === 'image') return false;
+          if (b.type === 'link') return false;
+        }
+        return true;
+      }
+
+      function validateLinkUrl(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return { error: 'Lütfen bir bağlantı adresi girin.' };
+        if (/^(javascript|data|file|intent|vbscript|blob):/i.test(s)) {
+          return { error: 'Bu bağlantı türüne güvenlik nedeniyle izin verilmiyor.' };
+        }
+        if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+        try {
+          const u = new URL(s);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+            return { error: 'Yalnızca http:// ve https:// bağlantıları kabul edilir.' };
+          }
+          return { url: u.href };
+        } catch (_) {
+          return { error: 'Geçerli bir URL girin.' };
+        }
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Görsel okunamadı'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Görsel yüklenemedi'));
+            img.onload = () => {
+              const maxEdge = 1280;
+              let { width, height } = img;
+              if (width > maxEdge || height > maxEdge) {
+                if (width >= height) {
+                  height = Math.round((height * maxEdge) / width);
+                  width = maxEdge;
+                } else {
+                  width = Math.round((width * maxEdge) / height);
+                  height = maxEdge;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* =====================================================================
+         7. 3x3 SVG Desen Kilidi Bileşeni
+         ===================================================================== */
+      function createPatternPad(onComplete) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 268 268');
+        svg.classList.add('pattern-pad');
+
+        const coords = [];
+        const step = 80;
+        const offset = 54;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            coords.push({ id: r * 3 + c + 1, x: offset + c * step, y: offset + r * step });
+          }
+        }
+
+        const lineLayer = document.createElementNS(svgNS, 'g');
+        const dotLayer = document.createElementNS(svgNS, 'g');
+        svg.appendChild(lineLayer);
+        svg.appendChild(dotLayer);
+
+        const circles = {};
+        coords.forEach((p) => {
+          const ring = document.createElementNS(svgNS, 'circle');
+          ring.setAttribute('cx', p.x);
+          ring.setAttribute('cy', p.y);
+          ring.setAttribute('r', '20');
+          ring.setAttribute('fill', 'transparent');
+          ring.setAttribute('stroke', '#2A2520');
+          ring.setAttribute('stroke-width', '2');
+          dotLayer.appendChild(ring);
+
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', p.x);
+          dot.setAttribute('cy', p.y);
+          dot.setAttribute('r', '6');
+          dot.setAttribute('fill', '#9E9689');
+          dotLayer.appendChild(dot);
+          circles[p.id] = { ring, dot, ...p };
+        });
+
+        let selected = [];
+        let active = false;
+        let pointerPos = null;
+        let color = '#F59E0B';
+
+        function draw() {
+          lineLayer.innerHTML = '';
+          Object.values(circles).forEach((c) => {
+            const isSel = selected.includes(c.id);
+            c.ring.setAttribute('stroke', isSel ? color : '#2A2520');
+            c.ring.setAttribute('fill', isSel ? (color === '#DC2626' ? 'rgba(220,38,38,0.14)' : 'rgba(245,158,11,0.14)') : 'transparent');
+            c.dot.setAttribute('fill', isSel ? color : '#9E9689');
+          });
+          for (let i = 0; i < selected.length - 1; i++) {
+            const a = circles[selected[i]];
+            const b = circles[selected[i + 1]];
+            const line = document.createElementNS(svgNS, 'line');
+            line.setAttribute('x1', a.x);
+            line.setAttribute('y1', a.y);
+            line.setAttribute('x2', b.x);
+            line.setAttribute('y2', b.y);
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', '4');
+            line.setAttribute('stroke-linecap', 'round');
+            lineLayer.appendChild(line);
+          }
+          if (active && pointerPos && selected.length > 0) {
+            const last = circles[selected[selected.length - 1]];
+            const line = document.createElementNS(svgNS, 'line');
+            line.setAttribute('x1', last.x);
+            line.setAttribute('y1', last.y);
+            line.setAttribute('x2', pointerPos.x);
+            line.setAttribute('y2', pointerPos.y);
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', '3');
+            line.setAttribute('stroke-linecap', 'round');
+            line.setAttribute('opacity', '0.6');
+            lineLayer.appendChild(line);
+          }
+        }
+
+        function hitTest(clientX, clientY) {
+          const rect = svg.getBoundingClientRect();
+          const x = ((clientX - rect.left) / rect.width) * 268;
+          const y = ((clientY - rect.top) / rect.height) * 268;
+          pointerPos = { x, y };
+          for (const p of coords) {
+            if (!selected.includes(p.id) && Math.hypot(x - p.x, y - p.y) <= 28) {
+              selected.push(p.id);
+              NativeAdapter.vibrate(12);
+            }
+          }
+        }
+
+        svg.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          svg.setPointerCapture(e.pointerId);
+          color = '#F59E0B';
+          selected = [];
+          active = true;
+          hitTest(e.clientX, e.clientY);
+          draw();
+        });
+        svg.addEventListener('pointermove', (e) => {
+          if (!active) return;
+          hitTest(e.clientX, e.clientY);
+          draw();
+        });
+        const finish = () => {
+          if (!active) return;
+          active = false;
+          pointerPos = null;
+          draw();
+          const seq = selected.join('-');
+          const count = selected.length;
+          if (count > 0) {
+            onComplete(seq, count, {
+              flashError() {
+                color = '#DC2626';
+                draw();
+                setTimeout(() => { selected = []; color = '#F59E0B'; draw(); }, 480);
+              },
+              reset() {
+                selected = [];
+                color = '#F59E0B';
+                draw();
+              }
+            });
+          }
+        };
+        svg.addEventListener('pointerup', finish);
+        svg.addEventListener('pointercancel', finish);
+        svg.addEventListener('lostpointercapture', finish);
+        return svg;
+      }
+
+      /* =====================================================================
+         8. Uygulama Durumu
+         ===================================================================== */
+      const state = {
+        tab: 'all', // all | near | starred | locked | deleted
+        notes: [], // IndexedDB notes (kilitli notların düz metni null)
+        decryptedCache: {}, // noteId -> { title, blocks, previewText, searchText } (yalnızca bellek)
+        imageCache: {}, // imageId -> dataUrl (bellek)
+        vaultMeta: null,
+        lockoutState: { key: 'lockoutState', failedAttempts: 0, lockoutUntil: 0 },
+        vaultUnlocked: false,
+        deletedLockedUnlocked: false,
+        suspendAutoLockUntil: 0,
+        searchAll: '',
+        searchLocked: '',
+        openSwipeRow: null,
+        activeEditor: null, // { note, isNew, title, blocks, dirty }
+        activeReadonly: null, // { note, decrypted }
+        saveTimer: null,
+        snackbarTimer: null,
+        snackbarUndoFn: null,
+        lockoutInterval: null,
+        pendingGalleryInsertAfter: null,
+        activeBlockIndex: -1
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function suspendAutoLock() {
+        state.suspendAutoLockUntil = Date.now() + 90000;
+      }
+
+      function isAutoLockSuspended() {
+        return Date.now() < state.suspendAutoLockUntil;
+      }
+
+      /* =====================================================================
+         9. Kilitli Notlar Şifreleme & Bellek Yönetimi
+         ===================================================================== */
+      async function decryptAllLockedToMemory() {
+        state.decryptedCache = {};
+        for (const n of state.notes) {
+          if (n.isLocked && n.encryptedPayload) {
+            try {
+              state.decryptedCache[n.id] = await CryptoVault.decryptJSON(n.encryptedPayload);
+            } catch (_) {
+              state.decryptedCache[n.id] = { title: 'Çözülemedi', blocks: [], previewText: '', searchText: '' };
+            }
+          }
+        }
+      }
+
+      async function getImageDataUrl(imageId) {
+        if (state.imageCache[imageId]) return state.imageCache[imageId];
+        const rec = await DB.get('images', imageId);
+        if (!rec) return null;
+        if (!rec.isLocked && rec.dataUrl) {
+          state.imageCache[imageId] = rec.dataUrl;
+          return rec.dataUrl;
+        }
+        if (rec.isLocked && rec.encryptedPayload && CryptoVault.masterKey) {
+          try {
+            const payload = await CryptoVault.decryptJSON(rec.encryptedPayload);
+            state.imageCache[imageId] = payload.dataUrl;
+            return payload.dataUrl;
+          } catch (_) {
+            return null;
+          }
+        }
+        return null;
+      }
+
+      async function cleanupOrphanImages() {
+        const allImages = await DB.getAll('images');
+        const usedIds = new Set();
+        for (const n of state.notes) {
+          if (!n.isLocked && Array.isArray(n.blocks)) {
+            n.blocks.forEach((b) => { if (b.type === 'image' && b.imageId) usedIds.add(b.imageId); });
+          }
+        }
+        // Kilitli notların görselleri yalnızca not noteId'si mevcutsa korunur
+        const existingNoteIds = new Set(state.notes.map((n) => n.id));
+        for (const img of allImages) {
+          if (!existingNoteIds.has(img.noteId)) {
+            await DB.delete('images', img.id);
+            delete state.imageCache[img.id];
+          } else {
+            const parentNote = state.notes.find((n) => n.id === img.noteId);
+            if (parentNote && !parentNote.isLocked && !usedIds.has(img.id)) {
+              await DB.delete('images', img.id);
+              delete state.imageCache[img.id];
+            } else if (parentNote && parentNote.isLocked && state.decryptedCache[parentNote.id]) {
+              const decBlocks = state.decryptedCache[parentNote.id].blocks || [];
+              const stillUsed = decBlocks.some((b) => b.type === 'image' && b.imageId === img.id);
+              if (!stillUsed) {
+                await DB.delete('images', img.id);
+                delete state.imageCache[img.id];
+              }
+            }
+          }
+        }
+      }
+
+      async function lockVaultNow(force = false) {
+        if (!force && isAutoLockSuspended()) return;
+        await flushPendingSave();
+        state.vaultUnlocked = false;
+        state.deletedLockedUnlocked = false;
+        state.searchLocked = '';
+        state.decryptedCache = {};
+        state.imageCache = {};
+        CryptoVault.lock();
+        if (state.activeEditor?.note?.isLocked) {
+          closeEditorUI();
+        }
+        if (state.activeReadonly?.note?.isLocked) {
+          closeReadonlyUI();
+        }
+        NativeAdapter.setFlagSecure(false);
+        render();
+      }
+
+      async function registerFailedAttempt() {
+        state.lockoutState.failedAttempts = (state.lockoutState.failedAttempts || 0) + 1;
+        if (state.lockoutState.failedAttempts >= 5) {
+          state.lockoutState.lockoutUntil = Date.now() + 30000;
+          state.lockoutState.failedAttempts = 0;
+        }
+        await DB.put('security', state.lockoutState);
+      }
+
+      async function resetLockout() {
+        state.lockoutState.failedAttempts = 0;
+        state.lockoutState.lockoutUntil = 0;
+        await DB.put('security', state.lockoutState);
+      }
+
+      function getLockoutRemainingSec() {
+        const diff = (state.lockoutState.lockoutUntil || 0) - Date.now();
+        return diff > 0 ? Math.ceil(diff / 1000) : 0;
+      }
+
+      /* =====================================================================
+         10. Listeleme & Sıralama Yardımcıları
+         ===================================================================== */
+      function nextTopOrder(field) {
+        let min = 0;
+        for (const n of state.notes) {
+          if (typeof n[field] === 'number' && n[field] < min) min = n[field];
+        }
+        return min - 1;
+      }
+
+      function getVisibleNotes(tab) {
+        if (tab === 'all') {
+          let list = state.notes.filter((n) => !n.isLocked && !n.isDeleted);
+          list.sort((a, b) => (a.orderAll ?? 0) - (b.orderAll ?? 0));
+          const q = normalizeTr(state.searchAll);
+          if (q) list = list.filter((n) => (n.searchText || '').includes(q));
+          return list;
+        }
+        if (tab === 'starred') {
+          let list = state.notes.filter((n) => !n.isLocked && !n.isDeleted && n.isStarred);
+          list.sort((a, b) => (a.orderStarred ?? 0) - (b.orderStarred ?? 0));
+          return list;
+        }
+        if (tab === 'locked') {
+          if (!state.vaultUnlocked) return [];
+          let list = state.notes.filter((n) => n.isLocked && !n.isDeleted);
+          list.sort((a, b) => (a.orderLocked ?? 0) - (b.orderLocked ?? 0));
+          const q = normalizeTr(state.searchLocked);
+          if (q) {
+            list = list.filter((n) => (state.decryptedCache[n.id]?.searchText || '').includes(q));
+          }
+          return list;
+        }
+        if (tab === 'deleted') {
+          return state.notes.filter((n) => !n.isLocked && n.isDeleted)
+            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+        if (tab === 'near') {
+          return state.notes.filter((n) => !n.isLocked && !n.isDeleted && n.nearTime?.enabled);
+        }
+        return [];
+      }
+
+      function splitNearNotes(list) {
+        const dated = list.filter((n) => Boolean(n.nearTime?.date));
+        const undated = list.filter((n) => !n.nearTime?.date)
+          .sort((a, b) => (b.nearTime.addedAt || 0) - (a.nearTime.addedAt || 0));
+
+        dated.sort((a, b) => {
+          const da = a.nearTime.date;
+          const db = b.nearTime.date;
+          if (da !== db) return da < db ? -1 : 1;
+          const ha = Boolean(a.nearTime.time);
+          const hb = Boolean(b.nearTime.time);
+          if (ha && hb) return a.nearTime.time < b.nearTime.time ? -1 : (a.nearTime.time > b.nearTime.time ? 1 : 0);
+          if (ha && !hb) return -1;
+          if (!ha && hb) return 1;
+          return (b.nearTime.addedAt || 0) - (a.nearTime.addedAt || 0);
+        });
+        return { dated, undated };
+      }
+
+      /* =====================================================================
+         11. Arayüz Render İşlemleri
+         ===================================================================== */
+      function showSnackbar(text, undoFn) {
+        clearTimeout(state.snackbarTimer);
+        $('snackbar-text').textContent = text;
+        state.snackbarUndoFn = undoFn || null;
+        $('snackbar-undo').classList.toggle('hidden', !undoFn);
+        $('snackbar').classList.remove('hidden');
+        state.snackbarTimer = setTimeout(() => {
+          $('snackbar').classList.add('hidden');
+          state.snackbarUndoFn = null;
+        }, 4000);
+      }
+
+      function buildCardElement(note, options = {}) {
+        const { showTick = false, allowSwipeRight = true, allowSwipeLeft = true, allowDrag = false, nearBadge = null } = options;
+        const data = note.isLocked ? (state.decryptedCache[note.id] || { title: '', previewText: '' }) : note;
+        const titleText = (data.title || '').trim() || 'Başlıksız Not';
+        const previewText = (data.previewText || '').trim();
+
+        const row = document.createElement('div');
+        row.className = 'note-row';
+        row.dataset.id = note.id;
+
+        if (allowSwipeRight || allowSwipeLeft) {
+          const underlay = document.createElement('div');
+          underlay.className = 'swipe-actions';
+
+          if (allowSwipeRight) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'swipe-btn-delete';
+            delBtn.innerHTML = `${ICONS.trash}<span>Sil</span>`;
+            delBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              closeOpenSwipe();
+              moveNoteToDeleted(note);
+            });
+            underlay.appendChild(delBtn);
+          }
+
+          if (allowSwipeLeft) {
+            const starBtn = document.createElement('button');
+            starBtn.type = 'button';
+            starBtn.className = `swipe-btn-star ${note.isStarred ? 'is-starred' : ''}`;
+            starBtn.innerHTML = `${note.isStarred ? ICONS.starFilled : ICONS.starOutline}<span>${note.isStarred ? 'Kaldır' : 'Yıldız'}</span>`;
+            starBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+            starBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              closeOpenSwipe();
+              toggleStar(note);
+            });
+            underlay.appendChild(starBtn);
+          }
+
+          row.appendChild(underlay);
+        }
+
+        const card = document.createElement('div');
+        card.className = 'note-card';
+        card.addEventListener('dragstart', (e) => e.preventDefault());
+
+        const body = document.createElement('div');
+        body.className = 'note-card-body';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'note-card-title';
+        titleEl.textContent = titleText;
+        body.appendChild(titleEl);
+
+        if (previewText) {
+          const prevEl = document.createElement('div');
+          prevEl.className = 'note-card-preview';
+          prevEl.textContent = previewText;
+          body.appendChild(prevEl);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'note-card-meta';
+        if (nearBadge && nearBadge.type !== 'none') {
+          const badge = document.createElement('span');
+          badge.className = `badge ${nearBadge.type === 'upcoming' ? 'badge-upcoming' : 'badge-overdue'}`;
+          badge.textContent = nearBadge.label;
+          meta.appendChild(badge);
+        }
+        const dateEl = document.createElement('span');
+        dateEl.className = 'note-card-date';
+        dateEl.textContent = formatNoteDate(note.updatedAt);
+        meta.appendChild(dateEl);
+        body.appendChild(meta);
+
+        card.appendChild(body);
+
+        if (!note.isLocked && note.isStarred) {
+          const starIcon = document.createElement('div');
+          starIcon.className = 'note-card-star';
+          starIcon.innerHTML = ICONS.starFilled;
+          card.appendChild(starIcon);
+        }
+
+        row.appendChild(card);
+
+        attachPointerStateMachine(row, card, note, {
+          allowSwipeRight,
+          allowSwipeLeft,
+          allowDrag,
+          onTap: () => {
+            if (state.openSwipeRow === row) {
+              closeOpenSwipe();
+              return;
+            }
+            if (state.openSwipeRow) {
+              closeOpenSwipe();
+              return;
+            }
+            if (note.isDeleted) openReadonly(note);
+            else openEditor(note, false);
+          }
+        });
+
+        return row;
+      }
+
+      function closeOpenSwipe() {
+        if (!state.openSwipeRow) return;
+        const row = state.openSwipeRow;
+        const card = row.querySelector('.note-card');
+        if (card) card.style.transform = 'translate3d(0, 0, 0)';
+        row.classList.remove('open-left', 'open-right', 'show-delete', 'show-star', 'is-swiping');
+        state.openSwipeRow = null;
+      }
+
+      /* =====================================================================
+         12. Dokunma, Kaydırma & 1 sn Sürükle-Bırak Durum Makinesi
+         ===================================================================== */
+      function attachPointerStateMachine(row, card, note, opts) {
+        let mode = 'IDLE'; // IDLE | PRESSING | SWIPING | SCROLLING | DRAGGING
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let baseOffset = 0;
+        let currentX = 0;
+        let pressTimer = null;
+        let edgeBlocked = false;
+        let suppressClickUntil = 0;
+        const main = $('main-content');
+        let autoScrollTimer = null;
+        let dragStartY = 0;
+        let dragOffsetY = 0;
+
+        const clearPress = () => {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+        };
+
+        const stopAutoScroll = () => {
+          if (autoScrollTimer) {
+            clearInterval(autoScrollTimer);
+            autoScrollTimer = null;
+          }
+        };
+
+        const resetDrag = () => {
+          stopAutoScroll();
+          main.classList.remove('drag-locked');
+          row.classList.remove('dragging', 'is-swiping');
+          row.style.transform = '';
+          dragOffsetY = 0;
+        };
+
+        const updateUnderlayVisibility = (tx) => {
+          row.classList.toggle('show-delete', opts.allowSwipeRight && tx > 2);
+          row.classList.toggle('show-star', opts.allowSwipeLeft && tx < -2);
+        };
+
+        card.addEventListener('click', (e) => {
+          if (Date.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        });
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+          if (state.openSwipeRow && state.openSwipeRow !== row) {
+            closeOpenSwipe();
+          }
+
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          // Sadece açık olan satır için başlangıç ofseti
+          if (row.classList.contains('open-right')) baseOffset = 84;
+          else if (row.classList.contains('open-left')) baseOffset = -84;
+          else baseOffset = 0;
+          currentX = baseOffset;
+
+          // 20px Android kenar-geri koruması yalnızca touch için
+          edgeBlocked = e.pointerType === 'touch' && (startX < 20 || startX > window.innerWidth - 20);
+
+          mode = 'PRESSING';
+
+          if (opts.allowDrag && baseOffset === 0) {
+            pressTimer = setTimeout(() => {
+              if (mode === 'PRESSING') {
+                mode = 'DRAGGING';
+                closeOpenSwipe();
+                NativeAdapter.vibrate(25);
+                main.classList.add('drag-locked');
+                row.classList.add('dragging');
+                dragStartY = lastY;
+                row.style.transform = 'scale(1.03)';
+                try { card.setPointerCapture(e.pointerId); } catch (_) {}
+
+                autoScrollTimer = setInterval(() => {
+                  if (mode !== 'DRAGGING') return;
+                  const rect = main.getBoundingClientRect();
+                  if (lastY - rect.top < 64) main.scrollTop -= 8;
+                  else if (rect.bottom - lastY < 64) main.scrollTop += 8;
+                }, 20);
+              }
+            }, 1000);
+          }
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (mode === 'IDLE' || mode === 'SCROLLING') return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (mode === 'PRESSING') {
+            if (Math.hypot(dx, dy) < 10) return;
+            clearPress();
+            const canSwipeAny = opts.allowSwipeRight || opts.allowSwipeLeft || baseOffset !== 0;
+            if (!edgeBlocked && Math.abs(dx) >= Math.abs(dy) * 1.4 && Math.abs(dx) >= 10 && canSwipeAny) {
+              mode = 'SWIPING';
+              row.classList.add('is-swiping');
+              row.classList.remove('open-left', 'open-right');
+              try { card.setPointerCapture(e.pointerId); } catch (_) {}
+              e.preventDefault();
+            } else {
+              mode = 'SCROLLING';
+              if (state.openSwipeRow) closeOpenSwipe();
+              return;
+            }
+          }
+
+          if (mode === 'SWIPING') {
+            e.preventDefault();
+            let rawX = baseOffset + dx;
+            const maxRight = opts.allowSwipeRight ? 96 : 0;
+            const maxLeft = opts.allowSwipeLeft ? -96 : 0;
+            currentX = Math.max(maxLeft, Math.min(maxRight, rawX));
+            card.style.transform = `translate3d(${currentX}px, 0, 0)`;
+            updateUnderlayVisibility(currentX);
+          }
+
+          if (mode === 'DRAGGING') {
+            e.preventDefault();
+            dragOffsetY = e.clientY - dragStartY;
+            row.style.transform = `translate3d(0, ${dragOffsetY}px, 0) scale(1.03)`;
+            const parent = row.parentElement;
+            const siblings = Array.from(parent.children);
+            const rowRect = row.getBoundingClientRect();
+            const center = rowRect.top + rowRect.height / 2;
+            for (const sib of siblings) {
+              if (sib === row) continue;
+              const sr = sib.getBoundingClientRect();
+              if (center > sr.top && center < sr.bottom) {
+                if (dragOffsetY > 0) parent.insertBefore(row, sib.nextSibling);
+                else parent.insertBefore(row, sib);
+                dragStartY = e.clientY;
+                row.style.transform = 'scale(1.03)';
+                break;
+              }
+            }
+          }
+        });
+
+        const endPointer = async (isCancel) => {
+          clearPress();
+          if (mode === 'DRAGGING') {
+            suppressClickUntil = Date.now() + 350;
+            const parent = row.parentElement;
+            const ids = Array.from(parent.children).map((el) => el.dataset.id);
+            resetDrag();
+            if (!isCancel) await persistOrderForTab(state.tab, ids);
+          } else if (mode === 'SWIPING') {
+            suppressClickUntil = Date.now() + 350;
+            row.classList.remove('is-swiping');
+            if (!isCancel && currentX >= 34 && opts.allowSwipeRight) {
+              card.style.transform = 'translate3d(84px, 0, 0)';
+              row.classList.add('open-right', 'show-delete');
+              row.classList.remove('open-left', 'show-star');
+              state.openSwipeRow = row;
+            } else if (!isCancel && currentX <= -34 && opts.allowSwipeLeft) {
+              card.style.transform = 'translate3d(-84px, 0, 0)';
+              row.classList.add('open-left', 'show-star');
+              row.classList.remove('open-right', 'show-delete');
+              state.openSwipeRow = row;
+            } else {
+              card.style.transform = 'translate3d(0, 0, 0)';
+              row.classList.remove('open-right', 'open-left', 'show-delete', 'show-star');
+              if (state.openSwipeRow === row) state.openSwipeRow = null;
+            }
+          } else if (mode === 'PRESSING' && !isCancel) {
+            if (state.openSwipeRow) {
+              closeOpenSwipe();
+            } else {
+              opts.onTap();
+            }
+          }
+          mode = 'IDLE';
+        };
+
+        card.addEventListener('pointerup', () => endPointer(false));
+        card.addEventListener('pointercancel', () => endPointer(true));
+        card.addEventListener('lostpointercapture', () => {
+          if (mode === 'DRAGGING' || mode === 'SWIPING') endPointer(true);
+        });
+      }
+
+      async function persistOrderForTab(tab, orderedIds) {
+        const field = tab === 'all' ? 'orderAll' : (tab === 'starred' ? 'orderStarred' : (tab === 'locked' ? 'orderLocked' : null));
+        if (!field) return;
+        for (let i = 0; i < orderedIds.length; i++) {
+          const n = state.notes.find((x) => x.id === orderedIds[i]);
+          if (n) {
+            n[field] = i;
+            await DB.put('notes', n);
+          }
+        }
+      }
+
+      function render() {
+        const titles = {
+          all: 'Tüm Notlar',
+          near: 'Yakın Zaman',
+          starred: 'Yıldızlı',
+          locked: 'Kilitli Notlar',
+          deleted: 'Silinenler'
+        };
+        $('main-title').textContent = titles[state.tab];
+
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === state.tab);
+        });
+
+        // + butonu YALNIZCA Tümü sekmesinde
+        $('fab-add').classList.toggle('hidden', state.tab !== 'all');
+
+        // Arama çubuğu Tümü ve kilidi açılmış Kilitli'de
+        const showSearch = state.tab === 'all' || (state.tab === 'locked' && state.vaultUnlocked);
+        $('search-wrap').classList.toggle('hidden', !showSearch);
+        const searchVal = state.tab === 'locked' ? state.searchLocked : state.searchAll;
+        if ($('search-input').value !== searchVal) $('search-input').value = searchVal;
+        $('search-clear').classList.toggle('hidden', !searchVal);
+
+        // Kilitli sekme başlığında ayar simgesi
+        const actions = $('topbar-actions');
+        actions.innerHTML = '';
+        if (state.tab === 'locked' && state.vaultUnlocked) {
+          const setBtn = document.createElement('button');
+          setBtn.className = 'icon-btn';
+          setBtn.setAttribute('aria-label', 'Kasa ayarları');
+          setBtn.innerHTML = ICONS.settings;
+          setBtn.addEventListener('click', openVaultSettingsSheet);
+          actions.appendChild(setBtn);
+        }
+
+        const main = $('main-content');
+        main.innerHTML = '';
+        state.openSwipeRow = null;
+
+        if (state.tab === 'locked' && !state.vaultUnlocked) {
+          NativeAdapter.setFlagSecure(true);
+          renderLockedGate(main);
+          return;
+        } else if (state.tab !== 'locked' && state.tab !== 'deleted') {
+          NativeAdapter.setFlagSecure(false);
+        }
+
+        if (state.tab === 'near') {
+          const nearList = getVisibleNotes('near');
+          if (!NativeAdapter.hasNativeNotifications) {
+            const info = document.createElement('div');
+            info.className = 'banner banner-accent';
+            info.style.fontSize = '12px';
+            info.textContent = 'Sessiz arka plan alarmları Android APK içinde çalışır; tarayıcı önizlemesinde zaman bilgileri sessizce kaydedilir.';
+            main.appendChild(info);
+          }
+          if (nearList.length === 0) {
+            main.appendChild(buildEmpty('Yakın zaman notu yok', 'Bir notun editöründen saat simgesine basarak ekleyebilirsin.'));
+            return;
+          }
+          const { dated, undated } = splitNearNotes(nearList);
+          if (dated.length) {
+            const lbl = document.createElement('h2');
+            lbl.className = 'section-label';
+            lbl.textContent = 'Tarihli Notlar';
+            main.appendChild(lbl);
+            const cl = document.createElement('div');
+            cl.className = 'card-list';
+            dated.forEach((n) => cl.appendChild(buildCardElement(n, {
+              showTick: true,
+              allowSwipeRight: true,
+              allowSwipeLeft: true,
+              allowDrag: false,
+              nearBadge: getNearStatus(n.nearTime)
+            })));
+            main.appendChild(cl);
+          }
+          if (undated.length) {
+            const lbl = document.createElement('h2');
+            lbl.className = 'section-label';
+            lbl.textContent = 'Tarihsiz Notlar';
+            main.appendChild(lbl);
+            const cl = document.createElement('div');
+            cl.className = 'card-list';
+            undated.forEach((n) => cl.appendChild(buildCardElement(n, {
+              showTick: true,
+              allowSwipeRight: true,
+              allowSwipeLeft: true,
+              allowDrag: false
+            })));
+            main.appendChild(cl);
+          }
+          return;
+        }
+
+        if (state.tab === 'deleted') {
+          const delList = getVisibleNotes('deleted');
+          if (delList.length === 0) {
+            main.appendChild(buildEmpty('Silinenler boş', 'Sildiğin notlar sen kalıcı olarak silene kadar burada saklanır.'));
+          } else {
+            const cl = document.createElement('div');
+            cl.className = 'card-list';
+            delList.forEach((n) => cl.appendChild(buildCardElement(n, {
+              allowSwipeRight: false,
+              allowSwipeLeft: false,
+              allowDrag: false
+            })));
+            main.appendChild(cl);
+          }
+
+          // Ekranın en altında ayrı Silinen Kilitli Notlar alanı
+          if (!state.deletedLockedUnlocked) {
+            const row = document.createElement('button');
+            row.className = 'deleted-locked-row';
+            row.innerHTML = `
+              <div class="deleted-locked-icon">${ICONS.lock}</div>
+              <div style="min-width:0;">
+                <div style="font-size:14.5px;font-weight:600;color:var(--text);">Silinen Kilitli Notlar</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">Görmek için desen çiz</div>
+              </div>
+            `;
+            row.addEventListener('click', () => {
+              if (!state.vaultMeta) {
+                showSimpleModal('Kasa Kurulu Değil', 'Henüz kilitli not kasası oluşturulmamış.');
+                return;
+              }
+              openVaultUnlockModal('deletedLocked', async () => {
+                NativeAdapter.setFlagSecure(true);
+                state.deletedLockedUnlocked = true;
+                await decryptAllLockedToMemory();
+                render();
+              });
+            });
+            main.appendChild(row);
+          } else {
+            const lbl = document.createElement('h2');
+            lbl.className = 'section-label';
+            lbl.textContent = 'Silinen Kilitli Notlar';
+            main.appendChild(lbl);
+            const delLocked = state.notes.filter((n) => n.isLocked && n.isDeleted)
+              .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (delLocked.length === 0) {
+              const p = document.createElement('div');
+              p.className = 'banner';
+              p.textContent = 'Silinen kilitli not yok.';
+              main.appendChild(p);
+            } else {
+              const cl = document.createElement('div');
+              cl.className = 'card-list';
+              delLocked.forEach((n) => cl.appendChild(buildCardElement(n, {
+                allowSwipeRight: false,
+                allowSwipeLeft: false,
+                allowDrag: false
+              })));
+              main.appendChild(cl);
+            }
+          }
+          return;
+        }
+
+        const list = getVisibleNotes(state.tab);
+        if (list.length === 0) {
+          if (state.tab === 'all') {
+            main.appendChild(buildEmpty(searchVal ? 'Sonuç bulunamadı' : 'Henüz not yok', searchVal ? 'Farklı bir arama dene.' : 'Sağ alttaki + butonuna dokunarak ilk notunu oluştur.'));
+          } else if (state.tab === 'starred') {
+            main.appendChild(buildEmpty('Yıldızlı not yok', 'Bir notu sola kaydırıp yıldızlayabilir veya editörden yıldız ekleyebilirsin.'));
+          } else if (state.tab === 'locked') {
+            main.appendChild(buildEmpty(searchVal ? 'Sonuç bulunamadı' : 'Kilitli not yok', 'Bir notu kilitlemek için not editöründeki kilit simgesine dokun.'));
+          }
+          return;
+        }
+
+        const cl = document.createElement('div');
+        cl.className = 'card-list';
+        const allowDrag = (state.tab === 'all' && !state.searchAll)
+          || state.tab === 'starred'
+          || (state.tab === 'locked' && !state.searchLocked);
+        list.forEach((n) => cl.appendChild(buildCardElement(n, {
+          allowSwipeRight: true,
+          allowSwipeLeft: state.tab !== 'locked',
+          allowDrag
+        })));
+        main.appendChild(cl);
+      }
+
+      function buildEmpty(title, desc) {
+        const el = document.createElement('div');
+        el.className = 'empty-state';
+        el.innerHTML = `<div class="empty-state-title">${escapeHtml(title)}</div><div class="empty-state-desc">${escapeHtml(desc)}</div>`;
+        return el;
+      }
+
+      function renderLockedGate(container) {
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        box.style.paddingTop = '72px';
+
+        if (!CryptoVault.isSupported()) {
+          box.innerHTML = `<div class="banner banner-danger">Bu ortamda güvenli şifreleme (Web Crypto / crypto.subtle) kullanılamıyor. Kilitli notlar düz metin olarak saklanmayacaktır.</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        if (!state.vaultMeta) {
+          box.innerHTML = `
+            <div class="deleted-locked-icon" style="width:54px;height:54px;border-radius:16px;">${ICONS.lock}</div>
+            <div class="empty-state-title">Kilitli Notlar Kasası</div>
+            <div class="empty-state-desc">3×3 desen ve kurtarma kelimesi ile notlarını cihaz içinde AES-GCM ile şifreleyerek sakla.</div>
+            <button class="btn btn-primary" id="btn-setup-vault" style="margin-top:8px;min-width:190px;">Kasa Oluştur</button>
+            <div class="vault-note">3×3 desende 389.112 olasılık bulunur; bu yapı meraklı gözlere karşı koruma sağlar.</div>
+          `;
+          container.appendChild(box);
+          box.querySelector('#btn-setup-vault').addEventListener('click', () => {
+            openVaultSetupScreen(async () => {
+              state.vaultUnlocked = true;
+              await decryptAllLockedToMemory();
+              render();
+            });
+          });
+        } else {
+          box.innerHTML = `
+            <div class="deleted-locked-icon" style="width:54px;height:54px;border-radius:16px;">${ICONS.lock}</div>
+            <div class="empty-state-title">Kasa Kilitli</div>
+            <div class="empty-state-desc">Kilitli notlarını görmek için 3×3 desenini çiz.</div>
+            <button class="btn btn-primary" id="btn-unlock-vault" style="margin-top:8px;min-width:190px;">Desen Çiz</button>
+          `;
+          container.appendChild(box);
+          box.querySelector('#btn-unlock-vault').addEventListener('click', () => {
+            openVaultUnlockModal('vault', async () => {
+              state.vaultUnlocked = true;
+              await decryptAllLockedToMemory();
+              render();
+            });
+          });
+        }
+      }
+
+      /* =====================================================================
+         13. Not İşlemleri (Yıldız, Sil, Geri Yükle, Kalıcı Sil, Kilitle/Aç)
+         ===================================================================== */
+      async function toggleStar(note) {
+        if (note.isLocked) return;
+        note.isStarred = !note.isStarred;
+        if (note.isStarred) note.orderStarred = nextTopOrder('orderStarred');
+        await DB.put('notes', note);
+        render();
+      }
+
+      async function moveNoteToDeleted(note) {
+        note.isDeleted = true;
+        if (note.notificationId) {
+          await NativeAdapter.cancelNotification(note.notificationId);
+        }
+        await DB.put('notes', note);
+        render();
+      }
+
+      async function removeFromNearTimeWithUndo(note) {
+        const snapshot = { ...note.nearTime };
+        const oldNotifId = note.notificationId;
+        note.nearTime = { enabled: false, date: null, time: null, addedAt: null };
+        if (oldNotifId) await NativeAdapter.cancelNotification(oldNotifId);
+        await DB.put('notes', note);
+        render();
+        showSnackbar('Yakın Zamandan çıkarıldı', async () => {
+          note.nearTime = snapshot;
+          await DB.put('notes', note);
+          await NativeAdapter.scheduleSilentNotification(note);
+          render();
+        });
+      }
+
+      async function restoreNote(note) {
+        note.isDeleted = false;
+        if (note.isLocked) {
+          note.orderLocked = nextTopOrder('orderLocked');
+        } else {
+          note.orderAll = nextTopOrder('orderAll');
+          if (note.isStarred) note.orderStarred = nextTopOrder('orderStarred');
+          if (note.nearTime?.enabled && note.nearTime.date && note.nearTime.time) {
+            await NativeAdapter.scheduleSilentNotification(note);
+          }
+        }
+        await DB.put('notes', note);
+        closeReadonlyUI();
+        render();
+      }
+
+      function confirmPermanentDelete(note) {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const backdrop = document.createElement('div');
+        backdrop.className = 'modal-backdrop center';
+        backdrop.dataset.modal = 'confirm-delete';
+        backdrop.innerHTML = `
+          <div class="dialog">
+            <h3 class="sheet-title">Kalıcı Sil</h3>
+            <p style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.5;">
+              Bu not kalıcı olarak silinsin mi? Bu işlem geri alınamaz.
+            </p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="cd-cancel">Vazgeç</button>
+              <button class="btn btn-danger" id="cd-confirm">Kalıcı Sil</button>
+            </div>
+          </div>
+        `;
+        root.appendChild(backdrop);
+        backdrop.querySelector('#cd-cancel').focus();
+        backdrop.querySelector('#cd-cancel').addEventListener('click', closeTopModal);
+        backdrop.querySelector('#cd-confirm').addEventListener('click', async () => {
+          closeTopModal();
+          if (note.notificationId) await NativeAdapter.cancelNotification(note.notificationId);
+          await DB.delete('notes', note.id);
+          state.notes = state.notes.filter((n) => n.id !== note.id);
+          delete state.decryptedCache[note.id];
+          await cleanupOrphanImages();
+          closeReadonlyUI();
+          render();
+        });
+      }
+
+      async function lockNoteAction(note, title, blocks) {
+        const proceed = async () => {
+          if (note.notificationId) await NativeAdapter.cancelNotification(note.notificationId);
+          const { previewText, searchText } = computePreviewAndSearch(title, blocks);
+          const payload = { title, blocks, previewText, searchText };
+          note.encryptedPayload = await CryptoVault.encryptJSON(payload);
+          note.title = null;
+          note.blocks = null;
+          note.previewText = null;
+          note.searchText = null;
+          note.isLocked = true;
+          note.isStarred = false;
+          note.nearTime = { enabled: false, date: null, time: null, addedAt: null };
+          note.orderLocked = nextTopOrder('orderLocked');
+
+          // İlgili görselleri de AES-GCM ile şifrele, düz kopyayı sil
+          for (const b of blocks) {
+            if (b.type === 'image' && b.imageId) {
+              const imgRec = await DB.get('images', b.imageId);
+              if (imgRec && !imgRec.isLocked && imgRec.dataUrl) {
+                imgRec.encryptedPayload = await CryptoVault.encryptJSON({ dataUrl: imgRec.dataUrl });
+                imgRec.dataUrl = null;
+                imgRec.isLocked = true;
+                await DB.put('images', imgRec);
+              }
+            }
+          }
+
+          await DB.put('notes', note);
+          state.decryptedCache[note.id] = payload;
+          closeEditorUI();
+          state.vaultUnlocked = false;
+          render();
+        };
+
+        if (!CryptoVault.isSupported()) {
+          showSimpleModal('Şifreleme Kullanılamıyor', 'Bu ortamda güvenli bağlam (crypto.subtle) bulunmadığı için not kilitlenemiyor.');
+          return;
+        }
+        if (!state.vaultMeta) {
+          openVaultSetupScreen(proceed);
+        } else {
+          openVaultUnlockModal('lock-note', proceed);
+        }
+      }
+
+      async function unlockNoteAction(note, title, blocks) {
+        const { previewText, searchText } = computePreviewAndSearch(title, blocks);
+        note.title = title;
+        note.blocks = blocks;
+        note.previewText = previewText;
+        note.searchText = searchText;
+        note.encryptedPayload = null;
+        note.isLocked = false;
+        note.orderAll = nextTopOrder('orderAll');
+
+        for (const b of blocks) {
+          if (b.type === 'image' && b.imageId) {
+            const imgRec = await DB.get('images', b.imageId);
+            if (imgRec && imgRec.isLocked && imgRec.encryptedPayload) {
+              const dec = await CryptoVault.decryptJSON(imgRec.encryptedPayload);
+              imgRec.dataUrl = dec.dataUrl;
+              imgRec.encryptedPayload = null;
+              imgRec.isLocked = false;
+              await DB.put('images', imgRec);
+            }
+          }
+        }
+
+        await DB.put('notes', note);
+        delete state.decryptedCache[note.id];
+        updateEditorHeaderIcons();
+        render();
+      }
+
+      /* =====================================================================
+         14. Kasa Kurulum / Doğrulama / Kurtarma / Ayarlar Ekranları
+         ===================================================================== */
+      function closeVaultScreen() {
+        clearInterval(state.lockoutInterval);
+        $('vault-screen').classList.add('hidden');
+        $('vault-body').innerHTML = '';
+        if (state.tab !== 'locked' && !state.deletedLockedUnlocked) {
+          NativeAdapter.setFlagSecure(false);
+        }
+      }
+
+      function openVaultSetupScreen(onSuccess) {
+        NativeAdapter.setFlagSecure(true);
+        const scr = $('vault-screen');
+        const body = $('vault-body');
+        $('vault-header-title').textContent = 'Kasa Kurulumu';
+        scr.classList.remove('hidden');
+
+        let step = 1; // 1: desen 1, 2: desen 2, 3: kurtarma kelimesi
+        let firstPattern = '';
+
+        const renderStep = (msg = '') => {
+          body.innerHTML = '';
+          const title = document.createElement('div');
+          title.style.cssText = 'font-size:17px;font-weight:700;text-align:center;';
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:13px;color:var(--text-muted);text-align:center;max-width:280px;';
+          const err = document.createElement('div');
+          err.style.cssText = 'font-size:13px;color:#F87171;min-height:18px;text-align:center;';
+          err.textContent = msg;
+
+          if (step === 1 || step === 2) {
+            title.textContent = step === 1 ? 'Desen Belirle' : 'Deseni Tekrar Çiz';
+            sub.textContent = step === 1 ? 'En az 4 nokta birleştir.' : 'Doğrulamak için aynı deseni tekrar çiz.';
+            body.append(title, sub, err);
+            const pad = createPatternPad((seq, count, ctrl) => {
+              if (count < 4) {
+                err.textContent = 'En az 4 nokta seçmelisin.';
+                ctrl.flashError();
+                return;
+              }
+              if (step === 1) {
+                firstPattern = seq;
+                step = 2;
+                renderStep();
+              } else {
+                if (seq !== firstPattern) {
+                  ctrl.flashError();
+                  step = 1;
+                  firstPattern = '';
+                  setTimeout(() => renderStep('Desenler eşleşmedi, baştan dene.'), 480);
+                } else {
+                  step = 3;
+                  renderStep();
+                }
+              }
+            });
+            body.appendChild(pad);
+            const note = document.createElement('div');
+            note.className = 'vault-note';
+            note.textContent = '3×3 desende 389.112 olasılık vardır; bu yapı meraklı gözlere karşı koruma sağlar.';
+            body.appendChild(note);
+          } else {
+            title.textContent = 'Kurtarma Kelimesi';
+            sub.textContent = 'Desenini unutursan bu kelimeyle kasayı kurtarabilirsin (en az 4 karakter).';
+            body.append(title, sub, err);
+            const form = document.createElement('div');
+            form.style.cssText = 'width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;';
+            form.innerHTML = `
+              <input class="text-input" id="rec-w1" type="password" placeholder="Kurtarma kelimesi">
+              <input class="text-input" id="rec-w2" type="password" placeholder="Kurtarma kelimesini tekrarla">
+              <button class="btn btn-primary" id="rec-save">Kasayı Oluştur</button>
+            `;
+            body.appendChild(form);
+            form.querySelector('#rec-save').addEventListener('click', async () => {
+              const w1 = normalizeRecovery(form.querySelector('#rec-w1').value);
+              const w2 = normalizeRecovery(form.querySelector('#rec-w2').value);
+              if (w1.length < 4) { err.textContent = 'En az 4 karakter gir.'; return; }
+              if (w1 !== w2) { err.textContent = 'Kelimeler eşleşmiyor.'; return; }
+              try {
+                state.vaultMeta = await CryptoVault.setupVault(firstPattern, w1);
+                await resetLockout();
+                closeVaultScreen();
+                if (onSuccess) await onSuccess();
+              } catch (e) {
+                err.textContent = e.message || 'Kasa oluşturulamadı.';
+              }
+            });
+          }
+        };
+        renderStep();
+      }
+
+      function openVaultUnlockModal(purpose, onSuccess) {
+        NativeAdapter.setFlagSecure(true);
+        const scr = $('vault-screen');
+        const body = $('vault-body');
+        $('vault-header-title').textContent = purpose === 'deletedLocked' ? 'Silinen Kilitli Notlar' : 'Desen Çiz';
+        scr.classList.remove('hidden');
+
+        const drawUnlockUI = () => {
+          clearInterval(state.lockoutInterval);
+          body.innerHTML = '';
+          const remain = getLockoutRemainingSec();
+          const title = document.createElement('div');
+          title.style.cssText = 'font-size:17px;font-weight:700;text-align:center;';
+          title.textContent = remain > 0 ? 'Çok Fazla Yanlış Deneme' : '3×3 Desenini Çiz';
+          const status = document.createElement('div');
+          status.style.cssText = 'font-size:13px;color:#F87171;min-height:20px;text-align:center;';
+          body.append(title, status);
+
+          if (remain > 0) {
+            status.textContent = `Tekrar denemek için ${remain} saniye bekle.`;
+            state.lockoutInterval = setInterval(() => {
+              const r = getLockoutRemainingSec();
+              if (r <= 0) {
+                clearInterval(state.lockoutInterval);
+                drawUnlockUI();
+              } else {
+                status.textContent = `Tekrar denemek için ${r} saniye bekle.`;
+              }
+            }, 1000);
+          } else {
+            const pad = createPatternPad(async (seq, count, ctrl) => {
+              if (count < 4) {
+                status.textContent = 'En az 4 nokta çiz.';
+                ctrl.flashError();
+                return;
+              }
+              try {
+                await CryptoVault.unlockWithPattern(seq, state.vaultMeta);
+                await resetLockout();
+                closeVaultScreen();
+                if (onSuccess) await onSuccess();
+              } catch (_) {
+                await registerFailedAttempt();
+                ctrl.flashError();
+                const r = getLockoutRemainingSec();
+                if (r > 0) setTimeout(drawUnlockUI, 480);
+                else status.textContent = `Yanlış desen (${state.lockoutState.failedAttempts}/5).`;
+              }
+            });
+            body.appendChild(pad);
+          }
+
+          const forgot = document.createElement('button');
+          forgot.className = 'link-btn';
+          forgot.textContent = 'Desenimi unuttum';
+          forgot.addEventListener('click', () => openRecoveryFlow(onSuccess));
+          body.appendChild(forgot);
+        };
+        drawUnlockUI();
+      }
+
+      function openRecoveryFlow(onSuccess) {
+        clearInterval(state.lockoutInterval);
+        const body = $('vault-body');
+        $('vault-header-title').textContent = 'Kasa Kurtarma';
+        body.innerHTML = '';
+
+        const renderRec = (msg = '') => {
+          body.innerHTML = '';
+          const remain = getLockoutRemainingSec();
+          const title = document.createElement('div');
+          title.style.cssText = 'font-size:17px;font-weight:700;text-align:center;';
+          title.textContent = 'Kurtarma Kelimesi';
+          const status = document.createElement('div');
+          status.style.cssText = 'font-size:13px;color:#F87171;min-height:20px;text-align:center;';
+          status.textContent = remain > 0 ? `Tekrar denemek için ${remain} saniye bekle.` : msg;
+          body.append(title, status);
+
+          if (remain > 0) {
+            state.lockoutInterval = setInterval(() => {
+              const r = getLockoutRemainingSec();
+              if (r <= 0) { clearInterval(state.lockoutInterval); renderRec(); }
+              else status.textContent = `Tekrar denemek için ${r} saniye bekle.`;
+            }, 1000);
+            return;
+          }
+
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;';
+          wrap.innerHTML = `
+            <input class="text-input" id="rf-word" type="password" placeholder="Kurtarma kelimeniz">
+            <button class="btn btn-primary" id="rf-verify">Doğrula</button>
+          `;
+          body.appendChild(wrap);
+          wrap.querySelector('#rf-verify').addEventListener('click', async () => {
+            const w = wrap.querySelector('#rf-word').value;
+            try {
+              await CryptoVault.unlockWithRecovery(w, state.vaultMeta);
+              await resetLockout();
+              openChangePatternScreen(onSuccess);
+            } catch (_) {
+              await registerFailedAttempt();
+              renderRec(getLockoutRemainingSec() > 0 ? '' : `Yanlış kelime (${state.lockoutState.failedAttempts}/5).`);
+            }
+          });
+        };
+        renderRec();
+      }
+
+      function openChangePatternScreen(onDone) {
+        NativeAdapter.setFlagSecure(true);
+        const scr = $('vault-screen');
+        const body = $('vault-body');
+        $('vault-header-title').textContent = 'Yeni Desen Belirle';
+        scr.classList.remove('hidden');
+        let step = 1;
+        let first = '';
+        const draw = (msg = '') => {
+          body.innerHTML = `
+            <div style="font-size:17px;font-weight:700;text-align:center;">${step === 1 ? 'Yeni Desen Çiz' : 'Yeni Deseni Tekrar Çiz'}</div>
+            <div style="font-size:13px;color:#F87171;min-height:18px;text-align:center;">${escapeHtml(msg)}</div>
+          `;
+          body.appendChild(createPatternPad(async (seq, count, ctrl) => {
+            if (count < 4) { ctrl.flashError(); draw('En az 4 nokta çiz.'); return; }
+            if (step === 1) { first = seq; step = 2; draw(); }
+            else if (seq !== first) { ctrl.flashError(); step = 1; first = ''; setTimeout(() => draw('Desenler eşleşmedi.'), 480); }
+            else {
+              await CryptoVault.rewrapPattern(seq, state.vaultMeta);
+              closeVaultScreen();
+              showSnackbar('Desen güncellendi', null);
+              if (onDone) await onDone();
+            }
+          }));
+        };
+        draw();
+      }
+
+      function openChangeRecoveryScreen() {
+        NativeAdapter.setFlagSecure(true);
+        const scr = $('vault-screen');
+        const body = $('vault-body');
+        $('vault-header-title').textContent = 'Kurtarma Kelimesini Değiştir';
+        scr.classList.remove('hidden');
+        body.innerHTML = `
+          <div style="width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:13px;color:#F87171;min-height:18px;text-align:center;" id="cr-err"></div>
+            <input class="text-input" id="cr-w1" type="password" placeholder="Yeni kurtarma kelimesi">
+            <input class="text-input" id="cr-w2" type="password" placeholder="Yeni kelimeyi tekrarla">
+            <button class="btn btn-primary" id="cr-save">Kaydet</button>
+          </div>
+        `;
+        body.querySelector('#cr-save').addEventListener('click', async () => {
+          const w1 = normalizeRecovery(body.querySelector('#cr-w1').value);
+          const w2 = normalizeRecovery(body.querySelector('#cr-w2').value);
+          const err = body.querySelector('#cr-err');
+          if (w1.length < 4) { err.textContent = 'En az 4 karakter gir.'; return; }
+          if (w1 !== w2) { err.textContent = 'Kelimeler eşleşmiyor.'; return; }
+          await CryptoVault.rewrapRecovery(w1, state.vaultMeta);
+          closeVaultScreen();
+          showSnackbar('Kurtarma kelimesi güncellendi', null);
+        });
+      }
+
+      function openVaultSettingsSheet() {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const bd = document.createElement('div');
+        bd.className = 'modal-backdrop';
+        bd.dataset.modal = 'sheet';
+        bd.innerHTML = `
+          <div class="sheet">
+            <h3 class="sheet-title">Kasa Ayarları</h3>
+            <button class="menu-item" id="vs-pattern">${ICONS.lock}<span>Deseni Değiştir</span></button>
+            <button class="menu-item" id="vs-recovery">${ICONS.unlock}<span>Kurtarma Kelimesini Değiştir</span></button>
+          </div>
+        `;
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeTopModal(); });
+        bd.querySelector('#vs-pattern').addEventListener('click', () => {
+          closeTopModal();
+          openVaultUnlockModal('verify', () => openChangePatternScreen());
+        });
+        bd.querySelector('#vs-recovery').addEventListener('click', () => {
+          closeTopModal();
+          openVaultUnlockModal('verify', () => openChangeRecoveryScreen());
+        });
+        root.appendChild(bd);
+      }
+
+      function showSimpleModal(title, msg) {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const bd = document.createElement('div');
+        bd.className = 'modal-backdrop center';
+        bd.dataset.modal = 'info';
+        bd.innerHTML = `
+          <div class="dialog">
+            <h3 class="sheet-title">${escapeHtml(title)}</h3>
+            <p style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.5;">${escapeHtml(msg)}</p>
+            <button class="btn btn-primary" id="sm-ok">Tamam</button>
+          </div>
+        `;
+        bd.querySelector('#sm-ok').addEventListener('click', closeTopModal);
+        root.appendChild(bd);
+      }
+
+      function closeTopModal() {
+        const root = $('modal-root');
+        if (root.lastElementChild) root.removeChild(root.lastElementChild);
+      }
+
+      /* =====================================================================
+         15. Not Editörü, Bloklar & Otomatik Kayıt
+         ===================================================================== */
+      function ensureTrailingTextBlock(blocks) {
+        const out = [];
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          out.push(b);
+          if (b.type === 'image' || b.type === 'link') {
+            const next = blocks[i + 1];
+            if (!next || next.type !== 'text') {
+              out.push({ id: uid('blk'), type: 'text', html: '' });
+            }
+          }
+        }
+        if (out.length === 0) out.push({ id: uid('blk'), type: 'text', html: '' });
+        return out;
+      }
+
+      function openEditor(note, isNew) {
+        let title = '';
+        let blocks = [];
+        if (note.isLocked) {
+          const dec = state.decryptedCache[note.id] || { title: '', blocks: [] };
+          title = dec.title || '';
+          blocks = JSON.parse(JSON.stringify(dec.blocks || []));
+          NativeAdapter.setFlagSecure(true);
+        } else {
+          title = note.title || '';
+          blocks = JSON.parse(JSON.stringify(note.blocks || []));
+        }
+        blocks = ensureTrailingTextBlock(blocks);
+        state.activeEditor = { note, isNew, title, blocks, dirty: false };
+        state.activeBlockIndex = blocks.length - 1;
+
+        $('editor-title').value = title;
+        $('editor-screen').classList.remove('hidden');
+        updateEditorHeaderIcons();
+        renderEditorBlocks();
+        if (isNew) $('editor-title').focus();
+      }
+
+      function updateEditorHeaderIcons() {
+        const ed = state.activeEditor;
+        if (!ed) return;
+        const locked = Boolean(ed.note.isLocked);
+        $('editor-near').classList.toggle('hidden', locked);
+        $('editor-star').classList.toggle('hidden', locked);
+        $('editor-near').classList.toggle('active', Boolean(ed.note.nearTime?.enabled));
+        $('editor-star').classList.toggle('starred', Boolean(ed.note.isStarred));
+        $('editor-star').innerHTML = ed.note.isStarred ? ICONS.starFilled : ICONS.starOutline;
+        $('editor-lock').innerHTML = locked ? ICONS.unlock : ICONS.lock;
+      }
+
+      function closeEditorUI() {
+        state.activeEditor = null;
+        $('editor-screen').classList.add('hidden');
+        $('editor-blocks').innerHTML = '';
+        if (state.tab !== 'locked' && !state.deletedLockedUnlocked) {
+          NativeAdapter.setFlagSecure(false);
+        }
+      }
+
+      function scheduleSave() {
+        if (!state.activeEditor) return;
+        state.activeEditor.dirty = true;
+        clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(() => { flushPendingSave(); }, 350);
+      }
+
+      async function flushPendingSave() {
+        clearTimeout(state.saveTimer);
+        const ed = state.activeEditor;
+        if (!ed) return;
+        if (!ed.dirty && !ed.isNew) return;
+
+        const title = $('editor-title').value;
+        ed.title = title;
+        const blocks = ed.blocks;
+
+        if (ed.isNew && isNoteEmpty(title, blocks)) {
+          return;
+        }
+
+        const { previewText, searchText } = computePreviewAndSearch(title, blocks);
+        const now = Date.now();
+        ed.note.updatedAt = now;
+        ed.dirty = false;
+
+        if (ed.note.isLocked) {
+          const payload = { title, blocks, previewText, searchText };
+          ed.note.encryptedPayload = await CryptoVault.encryptJSON(payload);
+          ed.note.title = null;
+          ed.note.blocks = null;
+          ed.note.previewText = null;
+          ed.note.searchText = null;
+          state.decryptedCache[ed.note.id] = payload;
+        } else {
+          ed.note.title = title;
+          ed.note.blocks = blocks;
+          ed.note.previewText = previewText;
+          ed.note.searchText = searchText;
+          if (ed.note.nearTime?.enabled && ed.note.nearTime.date && ed.note.nearTime.time) {
+            await NativeAdapter.scheduleSilentNotification(ed.note);
+          }
+        }
+
+        if (ed.isNew) {
+          ed.isNew = false;
+          if (!state.notes.some((n) => n.id === ed.note.id)) {
+            state.notes.push(ed.note);
+          }
+        }
+        await DB.put('notes', ed.note);
+        await cleanupOrphanImages();
+      }
+
+      function autoResizeTextarea(ta) {
+        ta.style.height = 'auto';
+        ta.style.height = ta.scrollHeight + 'px';
+      }
+
+      function renderEditorBlocks() {
+        const container = $('editor-blocks');
+        container.innerHTML = '';
+        const ed = state.activeEditor;
+        if (!ed) return;
+
+        ed.blocks.forEach((blk, idx) => {
+          if (blk.type === 'text') {
+            const div = document.createElement('div');
+            div.className = 'block-text';
+            div.contentEditable = 'true';
+            div.dataset.placeholder = idx === 0 ? 'Not yazmaya başla...' : '';
+            div.innerHTML = blk.html || '';
+            div.addEventListener('focus', () => { state.activeBlockIndex = idx; });
+            div.addEventListener('input', () => {
+              blk.html = div.innerHTML;
+              scheduleSave();
+            });
+            div.addEventListener('paste', (e) => {
+              e.preventDefault();
+              const html = e.clipboardData?.getData('text/html');
+              const txt = e.clipboardData?.getData('text/plain') || '';
+              if (html) {
+                document.execCommand('insertHTML', false, sanitizePastedHtml(html));
+              } else {
+                document.execCommand('insertText', false, txt);
+              }
+              blk.html = div.innerHTML;
+              scheduleSave();
+            });
+            div.addEventListener('keydown', (e) => {
+              if (e.key === 'Backspace' && ed.blocks.length > 1 && !stripHtml(div.innerHTML)) {
+                e.preventDefault();
+                ed.blocks.splice(idx, 1);
+                scheduleSave();
+                renderEditorBlocks();
+                focusBlock(Math.max(0, idx - 1));
+              }
+            });
+            container.appendChild(div);
+          } else if (blk.type === 'checklist') {
+            const row = document.createElement('div');
+            row.className = `block-check ${blk.checked ? 'checked' : ''}`;
+            const box = document.createElement('button');
+            box.className = `block-check-box ${blk.checked ? 'checked' : ''}`;
+            box.innerHTML = blk.checked ? ICONS.check : '';
+            box.addEventListener('click', () => {
+              blk.checked = !blk.checked;
+              row.classList.toggle('checked', blk.checked);
+              box.classList.toggle('checked', blk.checked);
+              box.innerHTML = blk.checked ? ICONS.check : '';
+              scheduleSave();
+            });
+            const ta = document.createElement('textarea');
+            ta.className = 'block-check-input';
+            ta.rows = 1;
+            ta.value = blk.text || '';
+            ta.placeholder = 'Madde';
+            ta.addEventListener('focus', () => { state.activeBlockIndex = idx; });
+            ta.addEventListener('input', () => {
+              blk.text = ta.value;
+              autoResizeTextarea(ta);
+              scheduleSave();
+            });
+            ta.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                ed.blocks.splice(idx + 1, 0, { id: uid('blk'), type: 'checklist', text: '', checked: false });
+                scheduleSave();
+                renderEditorBlocks();
+                focusBlock(idx + 1);
+              } else if (e.key === 'Backspace' && !ta.value) {
+                e.preventDefault();
+                ed.blocks.splice(idx, 1);
+                if (ed.blocks.length === 0) ed.blocks.push({ id: uid('blk'), type: 'text', html: '' });
+                scheduleSave();
+                renderEditorBlocks();
+                focusBlock(Math.max(0, idx - 1));
+              }
+            });
+            row.append(box, ta);
+            container.appendChild(row);
+            setTimeout(() => autoResizeTextarea(ta), 0);
+          } else if (blk.type === 'image') {
+            const card = document.createElement('div');
+            card.className = 'block-image';
+            const frame = document.createElement('div');
+            frame.className = 'block-image-frame';
+            const img = document.createElement('img');
+            img.alt = 'Ekli fotoğraf';
+            getImageDataUrl(blk.imageId).then((url) => { if (url) img.src = url; });
+            img.addEventListener('click', () => { if (img.src) openLightbox(img.src); });
+            const rm = document.createElement('button');
+            rm.className = 'block-image-remove';
+            rm.innerHTML = ICONS.close;
+            rm.addEventListener('click', () => {
+              ed.blocks.splice(idx, 1);
+              ed.blocks = ensureTrailingTextBlock(ed.blocks);
+              scheduleSave();
+              renderEditorBlocks();
+            });
+            frame.append(img, rm);
+            const qWrap = document.createElement('div');
+            qWrap.className = 'block-quote';
+            const qta = document.createElement('textarea');
+            qta.placeholder = 'Alıntı / Çıkarılan Metin';
+            qta.value = blk.quote || '';
+            qta.addEventListener('focus', () => { state.activeBlockIndex = idx; });
+            qta.addEventListener('input', () => {
+              blk.quote = qta.value;
+              autoResizeTextarea(qta);
+              scheduleSave();
+            });
+            qWrap.appendChild(qta);
+            card.append(frame, qWrap);
+            container.appendChild(card);
+            setTimeout(() => autoResizeTextarea(qta), 0);
+          } else if (blk.type === 'link') {
+            const el = document.createElement('div');
+            el.className = 'block-link';
+            el.innerHTML = `
+              <div class="block-link-icon">${ICONS.link}</div>
+              <div class="block-link-info">
+                <div class="block-link-title">${escapeHtml(blk.title || blk.url)}</div>
+                <div class="block-link-url">${escapeHtml(blk.url)}</div>
+              </div>
+            `;
+            el.addEventListener('click', () => openLinkMenu(blk, idx));
+            container.appendChild(el);
+          }
+        });
+      }
+
+      function focusBlock(idx) {
+        const el = $('editor-blocks').children[idx];
+        if (!el) return;
+        const target = el.matches('[contenteditable], textarea') ? el : el.querySelector('textarea, [contenteditable]');
+        if (target) target.focus();
+      }
+
+      function insertBlockAfterActive(newBlock) {
+        const ed = state.activeEditor;
+        if (!ed) return;
+        const pos = state.activeBlockIndex >= 0 ? state.activeBlockIndex + 1 : ed.blocks.length;
+        ed.blocks.splice(pos, 0, newBlock);
+        ed.blocks = ensureTrailingTextBlock(ed.blocks);
+        scheduleSave();
+        renderEditorBlocks();
+        focusBlock(pos);
+      }
+
+      /* ===== Link Formu & Mini Menü ===== */
+      function openLinkForm(existingBlock, existingIdx) {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const bd = document.createElement('div');
+        bd.className = 'modal-backdrop';
+        bd.dataset.modal = 'link-form';
+        bd.innerHTML = `
+          <div class="sheet">
+            <h3 class="sheet-title">${existingBlock ? 'Linki Düzenle' : 'Link Ekle'}</h3>
+            <div style="font-size:12.5px;color:#F87171;min-height:16px;" id="lf-err"></div>
+            <div>
+              <label class="field-label">URL (zorunlu)</label>
+              <input class="text-input" id="lf-url" type="url" placeholder="https://ornek.com" value="${escapeHtml(existingBlock?.url || '')}">
+            </div>
+            <div>
+              <label class="field-label">Kısa Başlık (isteğe bağlı)</label>
+              <input class="text-input" id="lf-title" type="text" placeholder="Örnek site" value="${escapeHtml(existingBlock?.title || '')}">
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="lf-cancel">Vazgeç</button>
+              <button class="btn btn-primary" id="lf-save">Kaydet</button>
+            </div>
+          </div>
+        `;
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeTopModal(); });
+        bd.querySelector('#lf-cancel').addEventListener('click', closeTopModal);
+        bd.querySelector('#lf-save').addEventListener('click', () => {
+          const check = validateLinkUrl(bd.querySelector('#lf-url').value);
+          if (check.error) {
+            bd.querySelector('#lf-err').textContent = check.error;
+            return;
+          }
+          const t = bd.querySelector('#lf-title').value.trim();
+          if (existingBlock) {
+            existingBlock.url = check.url;
+            existingBlock.title = t;
+            scheduleSave();
+            renderEditorBlocks();
+          } else {
+            insertBlockAfterActive({ id: uid('blk'), type: 'link', url: check.url, title: t });
+          }
+          closeTopModal();
+        });
+        root.appendChild(bd);
+        bd.querySelector('#lf-url').focus();
+      }
+
+      function openLinkMenu(blk, idx) {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const bd = document.createElement('div');
+        bd.className = 'modal-backdrop';
+        bd.dataset.modal = 'link-menu';
+        bd.innerHTML = `
+          <div class="sheet">
+            <h3 class="sheet-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(blk.title || blk.url)}</h3>
+            <button class="menu-item" id="lm-open">Aç</button>
+            <button class="menu-item" id="lm-edit">Düzenle</button>
+            <button class="menu-item" id="lm-copy">Kopyala</button>
+            <button class="menu-item danger" id="lm-delete">Sil</button>
+          </div>
+        `;
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeTopModal(); });
+        bd.querySelector('#lm-open').addEventListener('click', () => {
+          closeTopModal();
+          NativeAdapter.openExternalUrl(blk.url, () => suspendAutoLock());
+        });
+        bd.querySelector('#lm-edit').addEventListener('click', () => {
+          closeTopModal();
+          openLinkForm(blk, idx);
+        });
+        bd.querySelector('#lm-copy').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = blk.url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+          closeTopModal();
+          showSnackbar('Link kopyalandı', null);
+        });
+        bd.querySelector('#lm-delete').addEventListener('click', () => {
+          state.activeEditor.blocks.splice(idx, 1);
+          state.activeEditor.blocks = ensureTrailingTextBlock(state.activeEditor.blocks);
+          scheduleSave();
+          renderEditorBlocks();
+          closeTopModal();
+        });
+        root.appendChild(bd);
+      }
+
+      /* ===== Yakın Zamana Ekle Paneli ===== */
+      function openNearTimeSheet(note) {
+        const root = $('modal-root');
+        root.innerHTML = '';
+        const bd = document.createElement('div');
+        bd.className = 'modal-backdrop';
+        bd.dataset.modal = 'near-sheet';
+        const cur = note.nearTime || { enabled: false, date: '', time: '' };
+        bd.innerHTML = `
+          <div class="sheet">
+            <h3 class="sheet-title">Yakın Zamana Ekle</h3>
+            <div style="font-size:12.5px;color:#F87171;min-height:16px;" id="nt-err"></div>
+            <div>
+              <label class="field-label">Tarih (isteğe bağlı)</label>
+              <input class="text-input" id="nt-date" type="date" value="${escapeHtml(cur.date || '')}">
+            </div>
+            <div>
+              <label class="field-label">Saat (isteğe bağlı)</label>
+              <input class="text-input" id="nt-time" type="time" value="${escapeHtml(cur.time || '')}">
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+              Sessiz bildirim yalnızca hem tarih hem saat seçiliyse ve zaman gelecekteyse planlanır.
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="nt-remove">Yakın Zamandan Çıkar</button>
+              <button class="btn btn-primary" id="nt-save">Kaydet</button>
+            </div>
+          </div>
+        `;
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeTopModal(); });
+        bd.querySelector('#nt-remove').addEventListener('click', async () => {
+          note.nearTime = { enabled: false, date: null, time: null, addedAt: null };
+          if (note.notificationId) await NativeAdapter.cancelNotification(note.notificationId);
+          await DB.put('notes', note);
+          updateEditorHeaderIcons();
+          closeTopModal();
+        });
+        bd.querySelector('#nt-save').addEventListener('click', async () => {
+          const d = bd.querySelector('#nt-date').value || null;
+          const t = bd.querySelector('#nt-time').value || null;
+          if (t && !d) {
+            bd.querySelector('#nt-err').textContent = 'Saat seçtiyseniz tarih de seçmelisiniz.';
+            return;
+          }
+          note.nearTime = { enabled: true, date: d, time: t, addedAt: Date.now() };
+          if (d && t) {
+            await NativeAdapter.scheduleSilentNotification(note);
+          } else if (note.notificationId) {
+            await NativeAdapter.cancelNotification(note.notificationId);
+          }
+          await DB.put('notes', note);
+          updateEditorHeaderIcons();
+          closeTopModal();
+        });
+        root.appendChild(bd);
+      }
+
+      /* ===== Salt Okunur Silinen Not Önizleme ===== */
+      function openReadonly(note) {
+        const data = note.isLocked ? (state.decryptedCache[note.id] || { title: '', blocks: [] }) : note;
+        state.activeReadonly = { note, decrypted: data };
+        if (note.isLocked) NativeAdapter.setFlagSecure(true);
+        const body = $('readonly-body');
+        body.innerHTML = '';
+        const t = document.createElement('div');
+        t.style.cssText = 'font-size:22px;font-weight:700;padding:4px 0 12px 0;';
+        t.textContent = (data.title || '').trim() || 'Başlıksız Not';
+        body.appendChild(t);
+        const bc = document.createElement('div');
+        bc.className = 'blocks-container';
+        (data.blocks || []).forEach((b) => {
+          if (b.type === 'text') {
+            const d = document.createElement('div');
+            d.className = 'block-text';
+            d.innerHTML = sanitizePastedHtml(b.html || '');
+            bc.appendChild(d);
+          } else if (b.type === 'checklist') {
+            const row = document.createElement('div');
+            row.className = `block-check ${b.checked ? 'checked' : ''}`;
+            row.innerHTML = `<div class="block-check-box ${b.checked ? 'checked' : ''}">${b.checked ? ICONS.check : ''}</div><div style="flex:1;font-size:15px;">${escapeHtml(b.text || '')}</div>`;
+            bc.appendChild(row);
+          } else if (b.type === 'image') {
+            const card = document.createElement('div');
+            card.className = 'block-image';
+            const frame = document.createElement('div');
+            frame.className = 'block-image-frame';
+            const img = document.createElement('img');
+            getImageDataUrl(b.imageId).then((url) => { if (url) img.src = url; });
+            img.addEventListener('click', () => { if (img.src) openLightbox(img.src); });
+            frame.appendChild(img);
+            card.appendChild(frame);
+            if (b.quote) {
+              const q = document.createElement('div');
+              q.className = 'block-quote';
+              q.innerHTML = `<div style="border-left:3px solid var(--accent);padding-left:10px;font-size:13.5px;">${escapeHtml(b.quote)}</div>`;
+              card.appendChild(q);
+            }
+            bc.appendChild(card);
+          } else if (b.type === 'link') {
+            const el = document.createElement('div');
+            el.className = 'block-link';
+            el.innerHTML = `<div class="block-link-icon">${ICONS.link}</div><div class="block-link-info"><div class="block-link-title">${escapeHtml(b.title || b.url)}</div><div class="block-link-url">${escapeHtml(b.url)}</div></div>`;
+            bc.appendChild(el);
+          }
+        });
+        body.appendChild(bc);
+        $('readonly-screen').classList.remove('hidden');
+      }
+
+      function closeReadonlyUI() {
+        state.activeReadonly = null;
+        $('readonly-screen').classList.add('hidden');
+        $('readonly-body').innerHTML = '';
+      }
+
+      /* ===== Tam Ekran Görsel Önizleme ===== */
+      let lbScale = 1;
+      function openLightbox(src) {
+        lbScale = 1;
+        const img = $('lightbox-img');
+        img.src = src;
+        img.style.transform = 'scale(1)';
+        $('lightbox').classList.remove('hidden');
+      }
+      function closeLightbox() {
+        $('lightbox').classList.add('hidden');
+        $('lightbox-img').src = '';
+      }
+
+      /* =====================================================================
+         16. 9 Seviyeli Android Donanım Geri Tuşu Öncelik Sırası
+         ===================================================================== */
+      async function handleHardwareBack() {
+        const modalRoot = $('modal-root');
+        // 1. Kalıcı silme onay penceresi
+        if (modalRoot.querySelector('[data-modal="confirm-delete"]')) {
+          closeTopModal();
+          return;
+        }
+        // 2. Desen / Kurtarma / Değiştirme ekranı
+        if (!$('vault-screen').classList.contains('hidden')) {
+          closeVaultScreen();
+          return;
+        }
+        // 3. Açık alt paneller / menüler
+        if (modalRoot.children.length > 0) {
+          closeTopModal();
+          return;
+        }
+        // 4. Tam ekran fotoğraf önizlemesi
+        if (!$('lightbox').classList.contains('hidden')) {
+          closeLightbox();
+          return;
+        }
+        // 5. Salt okunur silinen not ekranı
+        if (!$('readonly-screen').classList.contains('hidden')) {
+          closeReadonlyUI();
+          return;
+        }
+        // 6. Editörü otomatik kaydedip kapat
+        if (!$('editor-screen').classList.contains('hidden')) {
+          await flushPendingSave();
+          closeEditorUI();
+          render();
+          return;
+        }
+        // 7. Açık kaydırılmış satırı kapat
+        if (state.openSwipeRow) {
+          closeOpenSwipe();
+          return;
+        }
+        // 8. Tümü dışındaki sekmedeyse Tümü'ye dön
+        if (state.tab !== 'all') {
+          await switchTab('all');
+          return;
+        }
+        // 9. Ana ekrandaysa çık
+        NativeAdapter.exitApp();
+      }
+
+      async function switchTab(tab) {
+        if (tab === state.tab) return;
+        if (state.tab === 'locked' || state.tab === 'deleted') {
+          await lockVaultNow(true);
+        }
+        state.tab = tab;
+        render();
+      }
+
+      /* =====================================================================
+         17. Olay Bağlantıları ve Başlatma
+         ===================================================================== */
+      function bindEvents() {
+        // Alt sekme butonları
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // + FAB (yalnızca Tümü sekmesinde)
+        $('fab-add').addEventListener('click', () => {
+          const note = {
+            id: uid('note'),
+            isLocked: false,
+            isDeleted: false,
+            isStarred: false,
+            orderAll: nextTopOrder('orderAll'),
+            orderStarred: 0,
+            orderLocked: 0,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            nearTime: { enabled: false, date: null, time: null, addedAt: null },
+            notificationId: null,
+            title: '',
+            blocks: [{ id: uid('blk'), type: 'text', html: '' }],
+            previewText: '',
+            searchText: '',
+            encryptedPayload: null
+          };
+          openEditor(note, true);
+        });
+
+        // Arama
+        $('search-input').addEventListener('input', (e) => {
+          const val = e.target.value;
+          if (state.tab === 'locked') state.searchLocked = val;
+          else state.searchAll = val;
+          $('search-clear').classList.toggle('hidden', !val);
+          render();
+        });
+        $('search-clear').addEventListener('click', () => {
+          if (state.tab === 'locked') state.searchLocked = '';
+          else state.searchAll = '';
+          $('search-input').value = '';
+          $('search-clear').classList.add('hidden');
+          render();
+        });
+
+        // Snackbar Geri Al
+        $('snackbar-undo').addEventListener('click', async () => {
+          const fn = state.snackbarUndoFn;
+          $('snackbar').classList.add('hidden');
+          state.snackbarUndoFn = null;
+          if (fn) await fn();
+        });
+
+        // Editör üst çubuk
+        $('editor-back').addEventListener('click', async () => {
+          await flushPendingSave();
+          closeEditorUI();
+          render();
+        });
+        $('editor-title').addEventListener('input', scheduleSave);
+        $('editor-near').addEventListener('click', async () => {
+          await flushPendingSave();
+          if (state.activeEditor?.isNew) {
+            state.activeEditor.dirty = true;
+            await flushPendingSave();
+          }
+          if (state.activeEditor) openNearTimeSheet(state.activeEditor.note);
+        });
+        $('editor-star').addEventListener('click', async () => {
+          const ed = state.activeEditor;
+          if (!ed || ed.note.isLocked) return;
+          ed.note.isStarred = !ed.note.isStarred;
+          if (ed.note.isStarred) ed.note.orderStarred = nextTopOrder('orderStarred');
+          updateEditorHeaderIcons();
+          if (!ed.isNew) await DB.put('notes', ed.note);
+        });
+        $('editor-lock').addEventListener('click', async () => {
+          const ed = state.activeEditor;
+          if (!ed) return;
+          await flushPendingSave();
+          if (ed.note.isLocked) {
+            await unlockNoteAction(ed.note, $('editor-title').value, ed.blocks);
+          } else {
+            await lockNoteAction(ed.note, $('editor-title').value, ed.blocks);
+          }
+        });
+        $('editor-delete').addEventListener('click', async () => {
+          const ed = state.activeEditor;
+          if (!ed) return;
+          if (!ed.isNew) await moveNoteToDeleted(ed.note);
+          closeEditorUI();
+          render();
+        });
+
+        // Editör araç çubuğu (odağı çalmaması için preventDefault)
+        $('editor-toolbar').querySelectorAll('.tool-btn').forEach((btn) => {
+          const keepFocus = (e) => e.preventDefault();
+          btn.addEventListener('pointerdown', keepFocus);
+          btn.addEventListener('mousedown', keepFocus);
+          btn.addEventListener('click', () => {
+            const tool = btn.dataset.tool;
+            if (tool === 'bold') document.execCommand('bold');
+            else if (tool === 'italic') document.execCommand('italic');
+            else if (tool === 'underline') document.execCommand('underline');
+            else if (tool === 'ul') document.execCommand('insertUnorderedList');
+            else if (tool === 'ol') document.execCommand('insertOrderedList');
+            else if (tool === 'check') insertBlockAfterActive({ id: uid('blk'), type: 'checklist', text: '', checked: false });
+            else if (tool === 'image') {
+              suspendAutoLock();
+              state.pendingGalleryInsertAfter = state.activeBlockIndex;
+              $('gallery-input').value = '';
+              $('gallery-input').click();
+            } else if (tool === 'link') {
+              openLinkForm(null, -1);
+            }
+            scheduleSave();
+          });
+        });
+
+        // Galeri görsel seçimi
+        $('gallery-input').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !state.activeEditor) return;
+          try {
+            const dataUrl = await compressImageFile(file);
+            const imgId = uid('img');
+            const note = state.activeEditor.note;
+            if (note.isLocked) {
+              const encryptedPayload = await CryptoVault.encryptJSON({ dataUrl });
+              await DB.put('images', { id: imgId, noteId: note.id, isLocked: true, mimeType: 'image/jpeg', dataUrl: null, encryptedPayload });
+            } else {
+              await DB.put('images', { id: imgId, noteId: note.id, isLocked: false, mimeType: 'image/jpeg', dataUrl, encryptedPayload: null });
+            }
+            state.imageCache[imgId] = dataUrl;
+            insertBlockAfterActive({ id: uid('blk'), type: 'image', imageId: imgId, quote: '' });
+          } catch (_) {
+            showSimpleModal('Görsel Eklenemedi', 'Seçilen görsel işlenirken bir hata oluştu.');
+          }
+        });
+
+        // Klavye üstü visualViewport takibi
+        if (window.visualViewport) {
+          const syncToolbar = () => {
+            const vv = window.visualViewport;
+            const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            $('editor-toolbar').style.transform = offset > 0 ? `translateY(-${offset}px)` : '';
+          };
+          window.visualViewport.addEventListener('resize', syncToolbar);
+          window.visualViewport.addEventListener('scroll', syncToolbar);
+        }
+
+        // Salt okunur silinen not
+        $('readonly-back').addEventListener('click', closeReadonlyUI);
+        $('readonly-restore').addEventListener('click', () => {
+          if (state.activeReadonly) restoreNote(state.activeReadonly.note);
+        });
+        $('readonly-perm-delete').addEventListener('click', () => {
+          if (state.activeReadonly) confirmPermanentDelete(state.activeReadonly.note);
+        });
+
+        // Kasa kapatma
+        $('vault-close').addEventListener('click', closeVaultScreen);
+
+        // Tam ekran görsel önizleme
+        $('lightbox-close').addEventListener('click', closeLightbox);
+        $('lightbox-zoom-in').addEventListener('click', () => {
+          lbScale = Math.min(4, lbScale + 0.5);
+          $('lightbox-img').style.transform = `scale(${lbScale})`;
+        });
+        $('lightbox-zoom-out').addEventListener('click', () => {
+          lbScale = Math.max(1, lbScale - 0.5);
+          $('lightbox-img').style.transform = `scale(${lbScale})`;
+        });
+        $('lightbox-stage').addEventListener('dblclick', () => {
+          lbScale = lbScale > 1 ? 1 : 2;
+          $('lightbox-img').style.transform = `scale(${lbScale})`;
+        });
+
+        // Liste dışına dokununca açık swipe kapat
+        $('main-content').addEventListener('scroll', () => {
+          if (state.openSwipeRow) closeOpenSwipe();
+        });
+
+        // Donanım geri tuşu & arka plan kilitleme
+        NativeAdapter.registerBackButton(handleHardwareBack);
+        NativeAdapter.registerAppStateChange(async (isActive) => {
+          if (!isActive) {
+            await flushPendingSave();
+            if (state.vaultUnlocked || state.deletedLockedUnlocked) {
+              await lockVaultNow(false);
+            }
+          }
+        });
+      }
+
+      async function init() {
+        bindEvents();
+        try {
+          await DB.open();
+          state.notes = await DB.getAll('notes');
+          state.vaultMeta = await DB.get('security', 'vaultMeta');
+          const lockRec = await DB.get('security', 'lockoutState');
+          if (lockRec) state.lockoutState = lockRec;
+        } catch (err) {
+          const b = $('global-error-banner');
+          b.textContent = 'Veritabanı (IndexedDB) açılamadı. Lütfen tarayıcı depolama izinlerini kontrol edin.';
+          b.classList.remove('hidden');
+        }
+        render();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
